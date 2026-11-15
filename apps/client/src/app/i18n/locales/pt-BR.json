@@ -47,7 +47,7 @@
       "testing": "Testando o agente…",
       "found": "Agente encontrado.",
       "foundWithVersion": "Agente encontrado (versão {{version}}).",
-      "skillTitle": "Instalar a skill course-builder"
+      "skillTitle": "Instalar a skill ldd"
     },
     "vault": {
       "title": "Pasta dos cursos",

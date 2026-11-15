@@ -143,7 +143,7 @@ Samuel, e mostra o erro certo com o `PATH` sem eles.
 - Se o agente não estiver instalado, a rota de geração recusa **antes** de criar o job
   (`422`, com a mensagem de instalação), em vez de criar um job que falha na hora.
 - Revisar `prompts.py`: o texto fala em "Claude"? O prompt precisa funcionar nos dois
-  agentes, e a skill `course-builder` precisa estar acessível ao `agy` (**verificar**:
+  agentes, e a skill `ldd` precisa estar acessível ao `agy` (**verificar**:
   o `agy` enxerga `~/.claude/skills`, ou tem pasta própria? Ver "Questões abertas").
 - Testes: a geração chama o agente configurado; recusa quando ausente.
 - Regerar os tipos TS: `npm run generate:types` em `apps/client`, commitando
@@ -209,7 +209,7 @@ uv run ruff check packages/course-parser apps/local-server && uv run ruff format
 
 ## Questões abertas
 
-1. **A skill chega ao `agy`?** A skill `course-builder` mora em `~/.claude/skills`. Se o
+1. **A skill chega ao `agy`?** A skill `ldd` mora em `~/.claude/skills`. Se o
    `agy` não a lê dali, a geração com Antigravity não funciona sem outra instalação. Ver no
    Passo 5 antes de continuar; se for preciso, o plano ganha um passo "instalar a skill
    para o Antigravity".
@@ -260,14 +260,14 @@ uv run ruff check packages/course-parser apps/local-server && uv run ruff format
 - **Questão aberta 1 resolvida:** o `agy` **não** lê `~/.claude/skills`. Também não leu um
   `~/.gemini/config/skills.json` global nem uma pasta `~/.gemini/config/skills/` (junction).
   O que funcionou foi empacotar a skill como plugin e instalar pelo próprio `agy`:
-  `plugin.json` (`{"name": "course-builder"}`) + `skills/course-builder/`, depois
-  `agy plugin install <pasta>`, que copia para `~/.gemini/config/plugins/course-builder`.
+  `plugin.json` (`{"name": "ldd"}`) + `skills/ldd/`, depois
+  `agy plugin install <pasta>`, que copia para `~/.gemini/config/plugins/ldd`.
   Isso é uma **segunda cópia** da skill: ao mudar a de `~/.claude/skills`, reinstalar.
   Sem `--dangerously-skip-permissions`, o `agy` responde `SUCCESS` com `response` vazio e
   `denied_actions`; o servidor sempre passa o flag, então não afeta o app.
 - **Passo 5, instruções da skill:** cada agente tem um `skill_install_hint` (em `agents.py`,
   exposto por `GET /agents`) dizendo como instalar a skill do jeito dele: copiar `skill/` para
-  `~/.claude/skills/course-builder` no Claude Code; empacotar como plugin e rodar
+  `~/.claude/skills/ldd` no Claude Code; empacotar como plugin e rodar
   `agy plugin install` no Antigravity. A tela (Passo 7) mostra o texto. A geração real pelo
   `agy` num vault de teste já foi feita pelo Samuel, então o passo está concluído.
 - **Passo 6 (2026-11-02):** entregue. Rota `/settings` (com `lazy`), engrenagem no header e

@@ -2,7 +2,7 @@
 
 Gere cursos de estudo estruturados com um agente de código e estude-os num app local.
 
-Uma **skill** (`course-builder`) pede ao agente que escreva o curso em Markdown numa pasta
+Uma **skill** (`ldd`) pede ao agente que escreva o curso em Markdown numa pasta
 (o *vault*), e o **app** (FastAPI + React) lê essa pasta e mostra a trilha, as aulas e os
 exercícios. O vault é a única fonte de verdade: cada curso é um conjunto de notas Markdown
 que também abre no Obsidian.
@@ -34,16 +34,16 @@ ou defina `VAULT_PATH` no `.env` de `apps/local-server`.
 
 ### Instalar a skill no agente
 
-- **Claude Code:** copie a pasta `skill/` para `~/.claude/skills/course-builder`.
+- **Claude Code:** copie a pasta `skill/` para `~/.claude/skills/ldd`.
 - **Antigravity:** ele não lê `~/.claude/skills`. Empacote a skill como plugin (uma pasta com
-  `plugin.json` contendo `{"name": "course-builder"}` e a pasta `skill/` copiada para
-  `skills/course-builder`) e rode `agy plugin install <pasta>`.
+  `plugin.json` contendo `{"name": "ldd"}` e a pasta `skill/` copiada para
+  `skills/ldd`) e rode `agy plugin install <pasta>`.
 
 ## Estrutura
 
 | Pasta | O que é |
 | --- | --- |
-| `skill/` | a skill `course-builder` |
+| `skill/` | a skill `ldd` |
 | `packages/course-parser/` | modelos e leitura do vault |
 | `apps/local-server/` | API FastAPI que lê o vault e roda o agente |
 | `apps/client/` | app React |

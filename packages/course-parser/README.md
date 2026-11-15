@@ -1,6 +1,6 @@
 # course-parser
 
-Turns the Markdown files written by the `course-builder` skill into Pydantic v2
+Turns the Markdown files written by the `ldd` skill into Pydantic v2
 models. Shared core between the local FastAPI server and, later, the SaaS
 backend. The Markdown vault is the single source of truth: this package only
 reads it.

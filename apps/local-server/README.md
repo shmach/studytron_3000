@@ -1,7 +1,7 @@
 # local-server
 
 FastAPI wrapper around `course-parser`. Exposes a local vault (folder of
-courses written by the `course-builder` skill) over the same HTTP contract the
+courses written by the `ldd` skill) over the same HTTP contract the
 hosted API will use later (`skill/references/storage-adapters.md`).
 
 ## Run it

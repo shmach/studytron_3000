@@ -17,7 +17,7 @@ PENDING_DECISION_PREFIX = "Pending status decision:"
 
 def build_course_prompt(user_prompt: str) -> str:
     return (
-        "Create a structured course using the skill course-builder. "
+        "Create a structured course using the skill ldd. "
         "This is a non-interactive, single-shot call — you cannot ask the user "
         "follow-up questions and no one will answer them this turn. If the skill "
         "would normally ask about target depth, starting level, or goal, infer "
@@ -38,7 +38,7 @@ def build_lesson_prompt(slug: str, topic_id: str) -> str:
     _check_course_and_topic(slug, topic_id)
 
     return (
-        "Using the skill course-builder, generate the lesson for topic "
+        "Using the skill ldd, generate the lesson for topic "
         f"{topic_id} of the course in the folder `{slug}` (inside the current directory).\n\n"
         "This is a non-interactive, single-shot call: no user is present, you cannot ask "
         "questions and no one will answer them. Follow the skill's non-interactive rules:\n"
@@ -59,7 +59,7 @@ def build_exercises_prompt(slug: str, topic_id: str) -> str:
     # No "Pending status decision" line here: writing exercises does not open any status
     # decision for the student, so the lesson prompt's closing rule is left out on purpose.
     return (
-        "Using the skill course-builder, generate the exercises for topic "
+        "Using the skill ldd, generate the exercises for topic "
         f"{topic_id} of the course in the folder `{slug}` (inside the current directory). "
         "The lesson for this topic already exists; read it first.\n\n"
         "This is a non-interactive, single-shot call: no user is present, you cannot ask "

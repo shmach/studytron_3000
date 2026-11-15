@@ -47,7 +47,7 @@
       "testing": "Testing the agent…",
       "found": "Agent found.",
       "foundWithVersion": "Agent found (version {{version}}).",
-      "skillTitle": "Install the course-builder skill"
+      "skillTitle": "Install the ldd skill"
     },
     "vault": {
       "title": "Courses folder",

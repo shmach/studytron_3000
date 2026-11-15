@@ -31,7 +31,7 @@ Obsidian válidas (sem HTML, sem sintaxe proprietária).
 ## 2. Arquitetura
 
 ```
- Agente de IA ─────────(skill course-builder)──▶  VAULT (pasta de Markdown)
+ Agente de IA ─────────(skill ldd)──▶  VAULT (pasta de Markdown)
                                                         ▲
  apps/client (React) ──HTTP──▶ apps/local-server (FastAPI) ─┤ lê via course-parser
         ▲                          │                    │
@@ -54,7 +54,7 @@ A skill e o servidor nunca assumem "é arquivo": passam por um adapter
 
 ```
 studytron_3000/
-  skill/                         Skill course-builder (SKILL.md, references/, assets/)
+  skill/                         Skill ldd (SKILL.md, references/, assets/)
   packages/course-parser/        Python: Markdown -> Pydantic (src/course_parser, tests/)
   apps/local-server/             Python: FastAPI (src/local_server, main.py)
   apps/client/                     React + Vite + TS (Node, fora do workspace uv)
@@ -334,7 +334,7 @@ O texto final da CLI fica em `Job.output`, **fora da API** (`exclude=True`).
    `cwd=` o vault em uso (`LocalProcess.run`, via `asyncio.to_thread(subprocess.run)`,
    timeout de 300 s).
 3. O prompt (`prompts.build_course_prompt`) embrulha o pedido do usuário
-   instruindo a skill `course-builder` a operar de forma não interativa.
+   instruindo a skill `ldd` a operar de forma não interativa.
 4. Ao terminar, o slug do novo curso é detectado pela **diferença** entre as
    pastas antes/depois; o job vira `done` (com `slug`) ou `error`.
 
@@ -590,7 +590,7 @@ cd apps/client && npm install && npm run dev                                # Vi
 
 | Item | Observação |
 | --- | --- |
-| Skill `course-builder` | 5 workflows, formatos em `skill/references/`; validada com cursos reais |
+| Skill `ldd` | 5 workflows, formatos em `skill/references/`; validada com cursos reais |
 | `course-parser` | modelos, parsers, loader do vault, CLI, testes com fixtures reais |
 | `local-server` | leitura de cursos/aulas/exercícios, exclusão, criação de curso e geração de aula e exercícios por job, mudança de status, listagem de jobs, CORS, export OpenAPI; testes com CLI simulada |
 | Frontend base | Vite + Tailwind + shadcn, tipos gerados, TanStack Query, roteamento |
