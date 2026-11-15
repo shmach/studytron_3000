@@ -28,6 +28,15 @@ earlier topics it draws on.
 Do not include answers in the exercise file. Answers appear only in
 correction (attempt) files.
 
+### Project and mini-course exercises
+
+In `type: project` and `type: mini` courses the Core and Challenge items are
+**task cards on the learner's own project**, not isolated puzzles. Use the
+card format (goal, spec ref, acceptance criteria, constraints, where,
+stretch) and the hint ladder from `project-mode.md`. Warm-up items may be
+questions about the learner's own code. The topic's `checkpoint` should be
+reachable by completing the Core cards.
+
 ### Difficulty calibration
 
 `difficulty_target` starts at 2 for a topic's first exercise set. Adjust
@@ -37,13 +46,18 @@ based on the user's attempt history across the course:
 - Mixed results → keep
 - Struggled or `perceived_difficulty: hard` on related topics → −1 (floor 1),
   and bias the Core section toward the flagged weak_points
+- Project courses: reaching hint-ladder level 3 or 4 on several tasks counts
+  as struggling, even if the final code works
 
 ## Attempts and correction (`exercises/<topic-id>-attempt-<n>.md`)
 
-When the user submits answers (pasted in chat or written into a file):
+When the user submits answers (pasted in chat, written into a file, or, in
+project courses, changes made in their repository):
 
 1. Grade each item: correct / partially correct / incorrect, with feedback
-   that names the underlying concept, not just the right answer.
+   that names the underlying concept, not just the right answer. For code in
+   the learner's project follow "Correction in project mode" in
+   `project-mode.md`.
 2. Save the attempt record:
 
 ```markdown
@@ -54,7 +68,9 @@ attempt: 1
 date: 2026-08-29
 score: "4/7"
 result: mixed             # good | mixed | weak
-weak_points: ["difference between NPN and PNP wiring"]
+weak_points: ["confuses checked and unchecked exceptions"]
+help_level: 0             # project/mini only: highest hint-ladder level used (0–4)
+files_reviewed: []        # project/mini only: files the review was based on
 ---
 
 # Attempt 1 — 2.3 <Topic title>
@@ -72,7 +88,8 @@ weak_points: ["difference between NPN and PNP wiring"]
    - `perceived_difficulty` from the overall result
    - merge new `weak_points` (keep them short and specific)
    - `status: review` if result is `weak`, or `completed` if `good`
-4. In chat, give a one-paragraph summary: strongest area, weakest area, and
+4. Update `concept-index.md` for the topic's concepts (see `concept-index.md`).
+5. In chat, give a one-paragraph summary: strongest area, weakest area, and
    what the reinforcement in the next lesson will cover. Encouraging but
    honest — never inflate scores.
 

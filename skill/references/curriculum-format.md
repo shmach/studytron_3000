@@ -1,8 +1,9 @@
 # Curriculum format (`00-curriculum.md`)
 
 The curriculum is the single source of truth for course structure AND progress.
-It must stay readable as a plain Obsidian note (the user will open and edit it
-by hand) while carrying enough structured state for tooling to parse it.
+It must stay readable as a plain note (the user will open and edit it by hand,
+for example in Obsidian) while carrying enough structured state for tooling to
+parse it.
 
 ## File structure
 
@@ -10,11 +11,12 @@ by hand) while carrying enough structured state for tooling to parse it.
 ---
 course: "Java for Backend Development"
 slug: "java-backend"
+type: course             # course | project | mini  (missing = course)
 created: 2026-08-29
 depth: standard          # quick | standard | deep
 level: beginner          # user's starting level
 goal: "Learn Java to build backend services"
-language: pt-BR          # output language for lessons/exercises
+language: en             # output language for lessons/exercises
 ---
 
 # Java for Backend Development
@@ -44,6 +46,39 @@ last_reviewed:           # ISO date, set when lesson generated or reviewed
 ...
 ```
 
+## Project and mini-course additions
+
+Courses with `type: project` or `type: mini` add the optional fields below.
+Their meaning and workflows are in `project-mode.md`.
+
+Front matter:
+
+```yaml
+type: project            # project | mini
+parent: ""               # mini only: slug of the project course (empty if standalone)
+project:
+  name: "Orders API"
+  stack: ["nestjs", "typescript"]
+  learner_knows: []
+  learner_unknown: []
+  root: ""               # optional path of the project repository
+  spec_paths: ["docs/spec.md"]
+  spec_synced: 2026-11-15
+```
+
+Extra optional fields inside a topic's `topic-meta` block:
+
+```yaml
+spec_refs: ["3.2"]       # spec sections this topic serves ([] if removed from the spec)
+concepts: ["dependency-injection", "providers"]   # names as in concept-index.md
+checkpoint: "POST /orders returns 201 and persists the order"
+spec_stale: false        # true when the spec changed and the scope needs review
+```
+
+Project courses may end with an unchecked, state-less appendix
+`## Beyond the spec` for concepts the spec does not use. A module that is only
+outlined carries the line `> Outline only: expand before generating lessons.`
+
 ## Rules
 
 - **Three levels, always**: module → topic → subtopic. Lessons are generated
@@ -51,29 +86,24 @@ last_reviewed:           # ISO date, set when lesson generated or reviewed
   partial progress is visible.
 - Subtopic descriptions: 2–3 lines. Less than that gives future sessions too
   little guidance; more starts to become the lesson itself.
-- Number of modules/topics scales with `depth`:
+- Number of modules/topics scales with `depth` (for `type: course`):
   - `quick`: 3–4 modules, 2–3 topics each
   - `standard`: 5–7 modules, 3–4 topics each
   - `deep`: 8+ modules, 4–5 topics each, including advanced/ecosystem modules
+- `type: project` modules mirror the spec's areas and follow its build order;
+  `type: mini` is always one module with 2–4 topics.
 - Order topics by prerequisite chains, not by theme. When a topic depends on
   something unusual, note it in the topic paragraph ("builds on 2.3").
 - The `topic-meta` fenced block must be valid YAML. Tooling (and the future
   remote adapter) parses these blocks, so keep the field names exactly as
-  shown: `id`, `status`, `perceived_difficulty`, `weak_points`, `last_reviewed`.
+  shown. The optional project fields may be omitted in plain courses, and
+  unknown fields must be preserved when editing.
 - When updating state, edit ONLY the relevant `topic-meta` block and checkbox —
   never regenerate the whole file, which would destroy the user's manual edits.
 
 ## Status semantics
 
-`status` tracks the **student's** progress through a topic, not how much of the
-course has been generated.
-
-- `pending` — not started. This is the default for every topic, including topics
-  without a lesson file yet. A topic cannot be `in_progress` before its lesson exists.
-- `in_progress` — the lesson was generated and the student is studying it. The
-  skill sets this when it writes the lesson.
-- `completed` — the student finished the topic. Set only after the student confirms
-  it (the skill asks when the next lesson is requested, or the student edits the
-  field by hand). Subtopic checkboxes are checked at this point, not at generation.
-- `review` — the student wants to revisit the topic, or exercise attempts revealed
-  gaps; the next lesson must open with reinforcement.
+- `pending` — nothing generated yet
+- `in_progress` — lesson generated, exercises not yet attempted or incomplete
+- `completed` — lesson done and attempts show acceptable understanding
+- `review` — attempts revealed gaps; next lesson must open with reinforcement

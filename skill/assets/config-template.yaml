@@ -1,18 +1,23 @@
-# course-builder configuration
+# ldd configuration
 # Global file lives at <courses_root>/config.yaml.
 # A course folder may contain its own config.yaml overriding any of these.
 
 storage:
-  adapter: local          # local | remote (remote reserved for the hosted SaaS)
-  root: ""                # e.g. C:\Users\me\vault\Courses
+  adapter: local          # local | remote (remote reserved for a hosted version)
+  root: ""                # absolute path of the courses root, e.g. ~/notes/Courses or C:\Users\me\notes\Courses
   remote:
     base_url: ""
-    api_key_env: COURSE_BUILDER_API_KEY   # env var NAME, never the key itself
+    api_key_env: LDD_API_KEY   # env var NAME, never the key itself
 
 defaults:
-  language: pt-BR         # output language for lessons and exercises
+  language: ""            # output language for lessons and exercises; empty = ask on first use
   depth: standard         # quick | standard | deep
   tone: informal          # formal | informal
   analogies: true         # allow analogies/metaphors in lessons
   code_style:
     identifiers_language: en   # variable names and comments in code samples
+
+project:                  # used by project and mini courses
+  hint_ladder: true       # give nudges/hints before showing solutions
+  full_solutions: on_request   # on_request | never
+  index_concepts: true    # maintain concept-index.md
