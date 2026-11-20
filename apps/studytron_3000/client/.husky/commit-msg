@@ -1,0 +1,1 @@
+cd apps/studytron_3000/client && npx --no -- commitlint --edit "$1"

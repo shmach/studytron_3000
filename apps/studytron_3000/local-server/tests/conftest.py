@@ -12,7 +12,7 @@ from local_server.services.settings_store import settings_store
 
 # The parser package already ships real courses as fixtures; reuse them instead of copying.
 FIXTURES_DIR = (
-    Path(__file__).parents[3] / "packages" / "course-parser" / "tests" / "fixtures"
+    Path(__file__).parents[4] / "packages" / "course-parser" / "tests" / "fixtures"
 )
 SLUG = "java-para-quem-programa"
 

@@ -21,17 +21,17 @@ trap cleanup EXIT
 
 init_backend() {
   echo "local-server starting (http://localhost:8000/docs)..."
-  PYTHONUTF8=1 uv run fastapi dev apps/local-server/main.py &
+  PYTHONUTF8=1 uv run fastapi dev apps/studytron_3000/local-server/main.py &
   BACKEND_PID=$!
 }
 
 init_frontend() {
-  if [[ ! -d apps/client/node_modules ]]; then
-    echo "apps/client/node_modules not found — run 'npm install' in apps/client first." >&2
+  if [[ ! -d apps/studytron_3000/client/node_modules ]]; then
+    echo "apps/studytron_3000/client/node_modules not found — run 'npm install' in apps/studytron_3000/client first." >&2
     exit 1
   fi
   echo "client app starting (http://localhost:5173)..."
-  (cd apps/client && npm run dev) &
+  (cd apps/studytron_3000/client && npm run dev) &
   FRONTEND_PID=$!
 }
 

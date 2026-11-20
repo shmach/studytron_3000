@@ -393,7 +393,7 @@ wheels = [
 [[package]]
 name = "local-server"
 version = "0.1.0"
-source = { editable = "apps/local-server" }
+source = { editable = "apps/studytron_3000/local-server" }
 dependencies = [
     { name = "course-parser" },
     { name = "fastapi", extra = ["standard"] },

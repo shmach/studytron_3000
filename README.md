@@ -24,13 +24,13 @@ instalado (`claude` ou `agy`).
 
 ```sh
 uv sync
-cd apps/client && npm install && cd ../..
+cd apps/studytron_3000/client && npm install && cd ../../..
 ./run.sh
 ```
 
 O servidor sobe em `http://localhost:8000` (docs em `/docs`) e o app em
 `http://localhost:3000`. Para começar, aponte a pasta dos cursos na tela de *Configurações*
-ou defina `VAULT_PATH` no `.env` de `apps/local-server`.
+ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 
 ### Instalar a skill no agente
 
@@ -45,8 +45,8 @@ ou defina `VAULT_PATH` no `.env` de `apps/local-server`.
 | --- | --- |
 | `skill/` | a skill `ldd` |
 | `packages/course-parser/` | modelos e leitura do vault |
-| `apps/local-server/` | API FastAPI que lê o vault e roda o agente |
-| `apps/client/` | app React |
+| `apps/studytron_3000/local-server/` | API FastAPI que lê o vault e roda o agente |
+| `apps/studytron_3000/client/` | app React |
 | `docs/` | especificação técnica (`docs/SPEC.md`) e planos de features |
 
 ## Contribuindo

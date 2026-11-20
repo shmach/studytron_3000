@@ -10,10 +10,10 @@ From the repo root:
 
 ```sh
 uv sync                                   # once
-VAULT_PATH=/path/to/vault uv run fastapi dev apps/local-server/main.py
+VAULT_PATH=/path/to/vault uv run fastapi dev apps/studytron_3000/local-server/main.py
 ```
 
-Or put `VAULT_PATH=...` in `apps/local-server/.env` (see `.env.example`) and
+Or put `VAULT_PATH=...` in `apps/studytron_3000/local-server/.env` (see `.env.example`) and
 skip the inline variable. Swagger UI lives at http://localhost:8000/docs.
 
 `uv run local-server` also works and runs uvicorn with reload.
@@ -38,7 +38,7 @@ CORS is enabled for the Vite dev origin (`http://localhost:5173`).
 The frontend generates its TypeScript types from this server's schema:
 
 ```sh
-uv run export-openapi --out apps/client/openapi.json
+uv run export-openapi --out apps/studytron_3000/client/openapi.json
 ```
 
-`cd apps/client && npm run generate:types` runs that plus `openapi-typescript`.
+`cd apps/studytron_3000/client && npm run generate:types` runs that plus `openapi-typescript`.

@@ -18,8 +18,8 @@ Três partes desacopladas por um contrato de storage:
 | --- | --- | --- |
 | Skill de agente de IA | `skill/` | Gera o curso (esqueleto + aulas + exercícios sob demanda) e escreve Markdown no vault |
 | Parser | `packages/course-parser/` | Converte o Markdown do vault em modelos Pydantic |
-| Servidor local | `apps/local-server/` | FastAPI sobre o parser; expõe o vault via HTTP, dispara a criação de cursos e a geração de aulas e exercícios, e altera o status de um tópico |
-| Frontend | `apps/client/` | React + Vite; lista cursos, mostra o currículo, aulas e exercícios, cria e apaga cursos, gera aulas e exercícios e muda o status dos tópicos |
+| Servidor local | `apps/studytron_3000/local-server/` | FastAPI sobre o parser; expõe o vault via HTTP, dispara a criação de cursos e a geração de aulas e exercícios, e altera o status de um tópico |
+| Frontend | `apps/studytron_3000/client/` | React + Vite; lista cursos, mostra o currículo, aulas e exercícios, cria e apaga cursos, gera aulas e exercícios e muda o status dos tópicos |
 
 **Regra central:** os arquivos Markdown no vault são a única fonte de verdade.
 A skill escreve; o servidor/app lê (apaga cursos inteiros e altera **só a linha
@@ -33,7 +33,7 @@ Obsidian válidas (sem HTML, sem sintaxe proprietária).
 ```
  Agente de IA ─────────(skill ldd)──▶  VAULT (pasta de Markdown)
                                                         ▲
- apps/client (React) ──HTTP──▶ apps/local-server (FastAPI) ─┤ lê via course-parser
+ apps/studytron_3000/client (React) ──HTTP──▶ apps/studytron_3000/local-server (FastAPI) ─┤ lê via course-parser
         ▲                          │                    │
         └── tipos TS gerados ◀─ OpenAPI                 └─ cria curso, gera aula e exercícios: subprocess do CLI do agente
 ```
@@ -56,8 +56,8 @@ A skill e o servidor nunca assumem "é arquivo": passam por um adapter
 studytron_3000/
   skill/                         Skill ldd (SKILL.md, references/, assets/)
   packages/course-parser/        Python: Markdown -> Pydantic (src/course_parser, tests/)
-  apps/local-server/             Python: FastAPI (src/local_server, main.py)
-  apps/client/                     React + Vite + TS (Node, fora do workspace uv)
+  apps/studytron_3000/local-server/             Python: FastAPI (src/local_server, main.py)
+  apps/studytron_3000/client/                     React + Vite + TS (Node, fora do workspace uv)
   docs/
     SPEC.md                      este arquivo
     specs/001-web-app-i18n/      plano da internacionalização do client (concluído)
@@ -67,7 +67,7 @@ studytron_3000/
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
   run.sh                         sobe servidor + frontend juntos
-  pyproject.toml                 workspace uv: packages/* e apps/local-server
+  pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
 ```
 
@@ -237,7 +237,7 @@ reais gerados pela skill em `tests/fixtures/` (`arduino-cpp`,
 `java-para-quem-programa`) — **funcionam como spec que o parser deve continuar
 aceitando**. Rodar: `uv run pytest` na raiz.
 
-## 5. `apps/local-server`
+## 5. `apps/studytron_3000/local-server`
 
 FastAPI (`fastapi[standard]`) + `python-dotenv`, importa o `course-parser`.
 
@@ -260,7 +260,7 @@ Arquivo ausente ou corrompido cai nos padrões (com aviso no log), sem derrubar 
 
 | Variável | Uso |
 | --- | --- |
-| `VAULT_PATH` | **valor de reserva** do vault: vale só enquanto nenhuma pasta foi escolhida no app; vem do ambiente ou de `apps/local-server/.env` |
+| `VAULT_PATH` | **valor de reserva** do vault: vale só enquanto nenhuma pasta foi escolhida no app; vem do ambiente ou de `apps/studytron_3000/local-server/.env` |
 
 O vault em uso é `settings_store.vault_path()`: o escolhido no app, senão `VAULT_PATH`. Sem
 nenhum dos dois, as rotas de curso respondem 500. (`config/env.py` e a classe `Env` foram
@@ -378,13 +378,13 @@ desabilitando o seletor enquanto há job ativo no curso.
 ### CORS e execução
 
 CORS liberado para `http://localhost:3000` e `http://localhost:5173`, métodos
-`GET`, `POST`, `PATCH`, `DELETE`. Entrada: `apps/local-server/main.py`
+`GET`, `POST`, `PATCH`, `DELETE`. Entrada: `apps/studytron_3000/local-server/main.py`
 (re-exporta `app`); `uv run local-server` roda uvicorn com reload em
 `127.0.0.1:8000`.
 
 ### Testes
 
-`apps/local-server/tests/` (`uv run pytest` na raiz): `test_status_route`,
+`apps/studytron_3000/local-server/tests/` (`uv run pytest` na raiz): `test_status_route`,
 `test_lesson_job`, `test_exercise_job`, `test_jobs_list`, `test_pending_decisions`,
 `test_prompts`, `test_local_process` (inclui o timeout), `test_settings_store`,
 `test_settings_routes`, `test_agent_check`, `test_agent_selection`. Usam `TestClient`, um vault temporário
@@ -396,10 +396,10 @@ finge todos os agentes no `PATH`, para a suíte não depender da máquina.
 
 ### Contrato OpenAPI
 
-`uv run export-openapi --out apps/client/openapi.json` grava
+`uv run export-openapi --out apps/studytron_3000/client/openapi.json` grava
 `app.openapi()`; o frontend gera os tipos a partir dele (seção 6.5).
 
-## 6. `apps/client`
+## 6. `apps/studytron_3000/client`
 
 React 19 + Vite 8 + TypeScript 5.9, Tailwind v4, shadcn/ui (Radix), React
 Router 8, TanStack Query 5, `openapi-fetch`, i18next. Node 22+; **fora** do
@@ -509,7 +509,7 @@ Todas dentro de `AppLayout` (header com seletores de idioma e tema, a engrenagem
 ### 6.5 Tipos gerados
 
 ```sh
-cd apps/client && npm run generate:types
+cd apps/studytron_3000/client && npm run generate:types
 ```
 
 Roda `uv run export-openapi --out openapi.json` e `openapi-typescript` →
@@ -567,8 +567,8 @@ hook de commit roda `prettier --write` e devolve o formato do projeto.
 
 ## 8. Como rodar
 
-Tudo junto (bash): `./run.sh` — sobe `fastapi dev apps/local-server/main.py` em
-`:8000` e `npm run dev` do client (exige `apps/client/node_modules`).
+Tudo junto (bash): `./run.sh` — sobe `fastapi dev apps/studytron_3000/local-server/main.py` em
+`:8000` e `npm run dev` do client (exige `apps/studytron_3000/client/node_modules`).
 
 A pasta dos cursos e o agente também podem ser escolhidos na tela de configurações
 (`/settings`); `VAULT_PATH` vira só o valor de reserva.
@@ -577,8 +577,8 @@ Separado:
 
 ```sh
 uv sync
-VAULT_PATH=/caminho/do/vault uv run fastapi dev apps/local-server/main.py   # :8000
-cd apps/client && npm install && npm run dev                                # Vite
+VAULT_PATH=/caminho/do/vault uv run fastapi dev apps/studytron_3000/local-server/main.py   # :8000
+cd apps/studytron_3000/client && npm install && npm run dev                                # Vite
 ```
 
 > `vite.config.ts` fixa a porta do dev server em **3000**; `run.sh` e os READMEs
@@ -836,7 +836,7 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
   `skill/`, é preciso reinstalar. O app só mostra as instruções, não verifica a instalação.
 - Sem `--dangerously-skip-permissions`, o `agy` responde `SUCCESS` com `response` vazio e
   `denied_actions`; o servidor sempre passa o flag, então não afeta o app.
-- READMEs de `apps/client` e `apps/local-server` estão defasados (layout de
+- READMEs de `apps/studytron_3000/client` e `apps/studytron_3000/local-server` estão defasados (layout de
   `src/`, tabela de rotas, porta do Vite).
 - `.specify/` (spec-kit) aparece deletado na árvore de trabalho (mudança ainda
   não commitada); planos de feature vivem em `docs/specs/`.

@@ -10,11 +10,11 @@ TanStack Query over a typed `openapi-fetch` client.
 Two terminals from the repo root:
 
 ```sh
-# 1) API on http://localhost:8000 (see apps/local-server/README.md)
-VAULT_PATH=/path/to/your/vault uv run fastapi dev apps/local-server/main.py
+# 1) API on http://localhost:8000 (see apps/studytron_3000/local-server/README.md)
+VAULT_PATH=/path/to/your/vault uv run fastapi dev apps/studytron_3000/local-server/main.py
 
 # 2) frontend on http://localhost:5173
-cd apps/client
+cd apps/studytron_3000/client
 npm install
 npm run dev
 ```
@@ -40,7 +40,7 @@ committed so a fresh clone builds without the server running. Whenever the
 Pydantic models or routes change:
 
 ```sh
-cd apps/client
+cd apps/studytron_3000/client
 npm run generate:types
 ```
 

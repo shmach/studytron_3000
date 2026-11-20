@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "generate:types": "uv run export-openapi --out openapi.json && openapi-typescript openapi.json -o src/app/api/schema.d.ts",
-    "prepare": "cd ../.. && husky apps/client/.husky",
+    "prepare": "cd ../../.. && husky apps/studytron_3000/client/.husky",
     "check:i18n": "node scripts/check-i18n-keys.mjs"
   },
   "lint-staged": {
