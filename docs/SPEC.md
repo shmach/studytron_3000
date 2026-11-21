@@ -16,7 +16,7 @@ Três partes desacopladas por um contrato de storage:
 
 | Parte | Onde | Papel |
 | --- | --- | --- |
-| Skill de agente de IA | `skill/` | Gera o curso (esqueleto + aulas + exercícios sob demanda) e escreve Markdown no vault |
+| Skill de agente de IA | `skills/ldd/` | Gera o curso (esqueleto + aulas + exercícios sob demanda) e escreve Markdown no vault |
 | Parser | `packages/course-parser/` | Converte o Markdown do vault em modelos Pydantic |
 | Servidor local | `apps/studytron_3000/local-server/` | FastAPI sobre o parser; expõe o vault via HTTP, dispara a criação de cursos e a geração de aulas e exercícios, e altera o status de um tópico |
 | Frontend | `apps/studytron_3000/client/` | React + Vite; lista cursos, mostra o currículo, aulas e exercícios, cria e apaga cursos, gera aulas e exercícios e muda o status dos tópicos |
@@ -48,13 +48,13 @@ A skill e o servidor nunca assumem "é arquivo": passam por um adapter
   `GET/PUT /courses/<slug>/<path>` com Markdown cru, API key via variável de
   ambiente cujo **nome** vai em `storage.remote.api_key_env`. O servidor local
   implementa o mesmo recorte de rotas, de modo que o frontend fala com ele como
-  falará com a API hospedada. Detalhes em `skill/references/storage-adapters.md`.
+  falará com a API hospedada. Detalhes em `skills/ldd/references/storage-adapters.md`.
 
 ### Estrutura do monorepo
 
 ```
 studytron_3000/
-  skill/                         Skill ldd (SKILL.md, references/, assets/)
+  skills/ldd/                      Skill ldd (SKILL.md, references/, assets/)
   packages/course-parser/        Python: Markdown -> Pydantic (src/course_parser, tests/)
   apps/studytron_3000/local-server/             Python: FastAPI (src/local_server, main.py)
   apps/studytron_3000/client/                     React + Vite + TS (Node, fora do workspace uv)
@@ -77,15 +77,15 @@ trava as versões.
 
 ## 3. Contrato de dados do vault
 
-Formato definido pela skill (`skill/references/*`). É a mesma spec em três
-formatos — **ao mudar qualquer campo, atualizar juntos**: `skill/references/*`,
+Formato definido pela skill (`skills/ldd/references/*`). É a mesma spec em três
+formatos — **ao mudar qualquer campo, atualizar juntos**: `skills/ldd/references/*`,
 models do `course-parser` e tipos gerados do frontend.
 
 ### Layout em disco
 
 ```
 <courses_root>/                       (= VAULT_PATH)
-  config.yaml                         defaults globais (skill/assets/config-template.yaml)
+  config.yaml                         defaults globais (skills/ldd/assets/config-template.yaml)
   <course-slug>/
     config.yaml                       overrides opcionais por curso
     00-curriculum.md                  esqueleto + progresso (fonte de verdade)
@@ -590,7 +590,7 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 
 | Item | Observação |
 | --- | --- |
-| Skill `ldd` | 5 workflows, formatos em `skill/references/`; validada com cursos reais |
+| Skill `ldd` | 5 workflows, formatos em `skills/ldd/references/`; validada com cursos reais |
 | `course-parser` | modelos, parsers, loader do vault, CLI, testes com fixtures reais |
 | `local-server` | leitura de cursos/aulas/exercícios, exclusão, criação de curso e geração de aula e exercícios por job, mudança de status, listagem de jobs, CORS, export OpenAPI; testes com CLI simulada |
 | Frontend base | Vite + Tailwind + shadcn, tipos gerados, TanStack Query, roteamento |
@@ -608,7 +608,7 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 
 | Feature | Escopo | Entrega |
 | --- | --- | --- |
-| 0 — Validar a skill | 3 casos de teste (novo curso, gerar aula, corrigir exercício) num vault real; ajuste de `skill/references/*` | Curso real no vault, usado como fixture do parser |
+| 0 — Validar a skill | 3 casos de teste (novo curso, gerar aula, corrigir exercício) num vault real; ajuste de `skills/ldd/references/*` | Curso real no vault, usado como fixture do parser |
 | 1 — `course-parser` | Setup com `uv`/`ruff`/`pytest`; models; parser de currículo, aulas e exercícios/tentativas; testes sobre o curso real | Vault real convertido em JSON estruturado via CLI |
 | 2 — `local-server` | FastAPI importando o parser; listar cursos, currículo, aula e exercício; config do vault via `.env` | API em `localhost`, testável pelo Swagger UI |
 | 3 — Esqueleto do frontend | Vite + React + TS + Tailwind + shadcn; tipos gerados do OpenAPI; TanStack Query; roteamento lista → curso | App mostrando dados da API ponta a ponta |
@@ -711,7 +711,7 @@ app ou pelo Obsidian, e o app reflete a mudança sem regenerar nenhum arquivo.
 Notas de design:
 
 - A correção de exercícios continua marcando `completed` quando o resultado é `good`
-  ([skill/references/exercises-format.md](../skill/references/exercises-format.md)).
+  ([skills/ldd/references/exercises-format.md](../skills/ldd/references/exercises-format.md)).
   Isso é aceito: o aluno pode sempre corrigir o status à mão.
 - A rota de status **não** marca os checkboxes dos subtópicos nem mexe em
   `last_reviewed`. Ao marcar `completed` pelo app, os checkboxes ficam desmarcados até o
@@ -833,7 +833,7 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
   padrões. A checagem de job ativo do `PATCH /settings` e a gravação não são atômicas
   (aceitável para um usuário local).
 - A skill do Antigravity é uma cópia (plugin instalado com `agy plugin install`): ao mudar
-  `skill/`, é preciso reinstalar. O app só mostra as instruções, não verifica a instalação.
+  `skills/ldd/`, é preciso reinstalar. O app só mostra as instruções, não verifica a instalação.
 - Sem `--dangerously-skip-permissions`, o `agy` responde `SUCCESS` com `response` vazio e
   `denied_actions`; o servidor sempre passa o flag, então não afeta o app.
 - READMEs de `apps/studytron_3000/client` e `apps/studytron_3000/local-server` estão defasados (layout de

@@ -34,16 +34,16 @@ ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 
 ### Instalar a skill no agente
 
-- **Claude Code:** copie a pasta `skill/` para `~/.claude/skills/ldd`.
+- **Claude Code:** copie a pasta `skills/ldd/` para `~/.claude/skills/ldd`.
 - **Antigravity:** ele não lê `~/.claude/skills`. Empacote a skill como plugin (uma pasta com
-  `plugin.json` contendo `{"name": "ldd"}` e a pasta `skill/` copiada para
+  `plugin.json` contendo `{"name": "ldd"}` e a pasta `skills/ldd/` copiada para
   `skills/ldd`) e rode `agy plugin install <pasta>`.
 
 ## Estrutura
 
 | Pasta | O que é |
 | --- | --- |
-| `skill/` | a skill `ldd` |
+| `skills/ldd/` | a skill `ldd` |
 | `packages/course-parser/` | modelos e leitura do vault |
 | `apps/studytron_3000/local-server/` | API FastAPI que lê o vault e roda o agente |
 | `apps/studytron_3000/client/` | app React |
@@ -53,3 +53,7 @@ ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 
 Leia [`docs/SPEC.md`](docs/SPEC.md) e o [`CLAUDE.md`](CLAUDE.md) antes de mexer no código.
 Os commits seguem Conventional Commits.
+
+## Licença
+
+MIT. Veja [`LICENSE`](LICENSE).

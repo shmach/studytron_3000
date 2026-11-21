@@ -16,7 +16,7 @@ qualquer parte do sistema. Planos de features pontuais: `docs/specs/`.
 - **Storage adapter:** nunca assuma "é arquivo". Acesso a dados passa pelo
   adapter (`local` hoje, `remote` no futuro).
 - **Spec em três formatos.** Mudou `topic-meta`, front matter de aula/exercício
-  ou o contrato de API? Atualize **juntos**: `skill/references/*`, models do
+  ou o contrato de API? Atualize **juntos**: `skills/ldd/references/*`, models do
   `course-parser` e tipos gerados do frontend (`npm run generate:types` em
   `apps/studytron_3000/client`, commitando `openapi.json` + `schema.d.ts`).
 - **Markdown gerado precisa ser nota Obsidian válida:** sem HTML, sem sintaxe

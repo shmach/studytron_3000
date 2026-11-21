@@ -79,7 +79,7 @@ class Agent:
     display_name: str
     executable: str
     install_hint: str
-    # How to make the `ldd` skill (the repository's `skill/` folder) visible to
+    # How to make the `ldd` skill (the repository's `skills/ldd/` folder) visible to
     # this agent. Each CLI looks for skills in its own place, so the steps differ.
     skill_install_hint: str
     build_args: Callable[[str], list[str]]
@@ -93,7 +93,7 @@ AGENTS: dict[AgentId, Agent] = {
         executable="claude",
         install_hint="Install Claude Code: https://claude.com/claude-code",
         skill_install_hint=(
-            "Copy the repository's `skill/` folder to `~/.claude/skills/ldd`."
+            "Copy the repository's `skills/ldd/` folder to `~/.claude/skills/ldd`."
         ),
         build_args=_print_mode_args,
         parse_result=parse_claude_result,
@@ -107,7 +107,7 @@ AGENTS: dict[AgentId, Agent] = {
         skill_install_hint=(
             "Antigravity does not read `~/.claude/skills`. Package the skill as a plugin:\n"
             '1. Create a folder with a `plugin.json` containing `{"name": "ldd"}`.\n'
-            "2. Copy the repository's `skill/` folder to `skills/ldd` inside it.\n"
+            "2. Copy the repository's `skills/ldd/` folder to `skills/ldd` inside it.\n"
             "3. Run `agy plugin install <that folder>`.\n"
             "After changing the skill, install it again."
         ),

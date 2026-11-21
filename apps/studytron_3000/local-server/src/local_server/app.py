@@ -1,6 +1,6 @@
 """FastAPI application factory: the local storage adapter exposed over HTTP.
 
-Routes implement the same contract described in `skill/references/storage-adapters.md`
+Routes implement the same contract described in `skills/ldd/references/storage-adapters.md`
 for the `remote` adapter, so the frontend talks to this server exactly as it will
 talk to the hosted API later.
 """
