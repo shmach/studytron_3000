@@ -45,6 +45,21 @@ ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 
 ### Instalar a skill no agente
 
+#### Agentes compatíveis
+
+A skill só pede que o agente leia e escreva arquivos, então a meta é rodar em vários agentes de
+código. Situação atual:
+
+| Agente | Status | Observações |
+| --- | --- | --- |
+| Claude Code | ✅ Testado | Instalação com `npx skills` ou manual |
+| Antigravity | 🟡 Parcial | O app já executa o agente; a skill é instalada manualmente como plugin e ainda não foi validada com o instalador |
+| Codex | 🔜 Planejado | Ainda não testado |
+| Kimi | 🔜 Planejado | Ainda não testado |
+| Outros agentes | 🔜 Planejado | Sem suporte verificado até agora |
+
+Legenda: ✅ testado e funcionando · 🟡 funciona com ressalvas · 🔜 planejado, sem teste.
+
 A forma mais simples usa o instalador [`skills`](https://github.com/vercel-labs/skills)
 (precisa de Node.js):
 
