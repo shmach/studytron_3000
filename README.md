@@ -1,11 +1,22 @@
-# StudyTRON 3000
+# LDD + StudyTRON 3000
 
-Gere cursos de estudo estruturados com um agente de código e estude-os num app local.
+Ferramentas para aprender com IA: uma metodologia, uma skill para agentes de código e um app para estudar.
 
-Uma **skill** (`ldd`) pede ao agente que escreva o curso em Markdown numa pasta
-(o *vault*), e o **app** (FastAPI + React) lê essa pasta e mostra a trilha, as aulas e os
-exercícios. O vault é a única fonte de verdade: cada curso é um conjunto de notas Markdown
-que também abre no Obsidian.
+**LDD (Learning Driven Development)** é a ideia central do projeto: aprender uma tecnologia
+construindo algo real com ajuda de um agente de IA. Em vez de gerar um curso inteiro de uma vez,
+a skill `ldd` cria primeiro um esqueleto (módulos, tópicos e subtópicos) e depois produz aulas e
+exercícios sob demanda, corrige o que você escreve e reforça seus pontos fracos nas aulas
+seguintes. Ela funciona em três modos: curso geral, curso de projeto (parte da spec do seu
+projeto, para você estudar enquanto constrói o produto) e minicurso sobre um problema pontual.
+Tudo é salvo como notas Markdown, o *vault*, que também abre no Obsidian e é a única fonte de
+verdade.
+
+**StudyTRON 3000** é um serviço construído sobre o LDD: um app local (FastAPI + React) que lê o
+vault e transforma os cursos em uma experiência de estudo, com trilha de tópicos, aulas,
+exercícios e acompanhamento de progresso. Ele também dispara o agente por você: cria cursos e
+gera aulas e exercícios a partir da interface, sem precisar abrir o terminal. A skill funciona
+sozinha, com qualquer agente que leia e escreva arquivos, e o StudyTRON 3000 é uma das formas de
+usar os cursos que ela gera.
 
 ## Como funciona
 
