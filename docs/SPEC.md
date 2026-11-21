@@ -66,6 +66,7 @@ studytron_3000/
     specs/004-feedback-de-jobs/  plano da Feature 7, feedback de jobs e decisões pendentes (encerrada; teste manual e concorrência passaram para a revisão final)
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
+    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; a fazer, nada implementado)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
