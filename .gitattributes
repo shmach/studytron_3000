@@ -1,0 +1,2 @@
+# Fixtures are compared byte for byte by tests, so they must stay LF on every OS.
+packages/course-parser/tests/fixtures/** text eol=lf
