@@ -80,7 +80,9 @@ class Agent:
     executable: str
     install_hint: str
     # How to make the `ldd` skill (the repository's `skills/ldd/` folder) visible to
-    # this agent. Each CLI looks for skills in its own place, so the steps differ.
+    # this agent. The app runs the agent inside the vault folder, so the skill is
+    # installed globally (`-g`) with the `skills` installer, which knows where each
+    # agent looks for skills.
     skill_install_hint: str
     build_args: Callable[[str], list[str]]
     parse_result: Callable[[str], str]
@@ -93,7 +95,9 @@ AGENTS: dict[AgentId, Agent] = {
         executable="claude",
         install_hint="Install Claude Code: https://claude.com/claude-code",
         skill_install_hint=(
-            "Copy the repository's `skills/ldd/` folder to `~/.claude/skills/ldd`."
+            "Run `npx skills add shmach/studytron_3000 --skill ldd -a claude-code -g --copy`.\n"
+            "Manual alternative: copy the repository's `skills/ldd/` folder to "
+            "`~/.claude/skills/ldd`."
         ),
         build_args=_print_mode_args,
         parse_result=parse_claude_result,
@@ -105,11 +109,9 @@ AGENTS: dict[AgentId, Agent] = {
         executable="agy",
         install_hint="Install the Antigravity CLI (the `agy` command) and put it on your PATH",
         skill_install_hint=(
-            "Antigravity does not read `~/.claude/skills`. Package the skill as a plugin:\n"
-            '1. Create a folder with a `plugin.json` containing `{"name": "ldd"}`.\n'
-            "2. Copy the repository's `skills/ldd/` folder to `skills/ldd` inside it.\n"
-            "3. Run `agy plugin install <that folder>`.\n"
-            "After changing the skill, install it again."
+            "Antigravity does not read `~/.claude/skills`. Run "
+            "`npx skills add shmach/studytron_3000 --skill ldd -a antigravity -g --copy`.\n"
+            "To update the skill later, run `npx skills update -g`."
         ),
         build_args=_print_mode_args,
         parse_result=parse_antigravity_result,

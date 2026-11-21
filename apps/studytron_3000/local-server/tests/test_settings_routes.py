@@ -128,8 +128,13 @@ class TestListAgents:
     def test_each_agent_says_how_to_install_the_skill_its_own_way(self, client):
         agents = {a["id"]: a for a in client.get("/agents").json()}
 
-        assert "~/.claude/skills" in agents["claude"]["skill_install_hint"]
-        assert "agy plugin install" in agents["antigravity"]["skill_install_hint"]
+        claude_hint = agents["claude"]["skill_install_hint"]
+        antigravity_hint = agents["antigravity"]["skill_install_hint"]
+        assert "npx skills add" in claude_hint
+        assert "-a claude-code" in claude_hint
+        assert "npx skills add" in antigravity_hint
+        assert "-a antigravity" in antigravity_hint
+        assert "agy plugin install" not in antigravity_hint
 
 
 def test_vault_config_route_is_gone(client):

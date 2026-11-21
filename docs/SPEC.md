@@ -282,9 +282,12 @@ nome, `install_hint` e `skill_install_hint`:
 e `.cmd` no Windows) e levanta `AgentNotInstalledError` se faltar. O agente é sempre um
 `Literal` na API, nunca um comando livre: o servidor o executa com permissões puladas.
 
-**A skill precisa estar visível a cada agente.** O Claude Code lê `~/.claude/skills`; o `agy`
-**não**: é preciso empacotar a skill como plugin e rodar `agy plugin install <pasta>` (uma
-segunda cópia, a reinstalar quando a skill mudar). Os textos de instalação vêm de
+**A skill precisa estar visível a cada agente.** Cada CLI procura skills num lugar próprio (o
+Claude Code em `~/.claude/skills`; o `agy` **não** lê essa pasta). O instalador
+[`skills`](https://github.com/vercel-labs/skills) resolve isso: como o servidor roda o agente
+dentro da pasta do vault, a instalação é global (`npx skills add shmach/studytron_3000 --skill ldd
+-a <agente> -g --copy`; o Antigravity grava em `~/.gemini/config/skills`). Para atualizar, `npx
+skills update -g`. Os textos de instalação vêm de
 `GET /agents` (`skill_install_hint`) e aparecem na tela de configurações; o app não verifica
 se a skill está instalada.
 
@@ -832,8 +835,8 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
 - As configurações vivem fora do vault e fora do Git: quem troca de máquina recomeça nos
   padrões. A checagem de job ativo do `PATCH /settings` e a gravação não são atômicas
   (aceitável para um usuário local).
-- A skill do Antigravity é uma cópia (plugin instalado com `agy plugin install`): ao mudar
-  `skills/ldd/`, é preciso reinstalar. O app só mostra as instruções, não verifica a instalação.
+- A skill instalada com `--copy` é uma cópia por agente: ao mudar `skills/ldd/`, é preciso
+  atualizar (`npx skills update -g`). O app só mostra as instruções, não verifica a instalação.
 - Sem `--dangerously-skip-permissions`, o `agy` responde `SUCCESS` com `response` vazio e
   `denied_actions`; o servidor sempre passa o flag, então não afeta o app.
 - READMEs de `apps/studytron_3000/client` e `apps/studytron_3000/local-server` estão defasados (layout de
