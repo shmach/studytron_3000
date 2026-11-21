@@ -53,12 +53,12 @@ código. Situação atual:
 | Agente | Status | Observações |
 | --- | --- | --- |
 | Claude Code | ✅ Testado | Instalação com `npx skills` ou manual |
-| Antigravity | 🟡 Parcial | O app já executa o agente; a skill é instalada manualmente como plugin e ainda não foi validada com o instalador |
+| Antigravity | ✅ Testado | Instalação com `npx skills` (pasta `.agents/skills/ldd`); o agente lista e usa a skill |
 | Codex | 🔜 Planejado | Ainda não testado |
 | Kimi | 🔜 Planejado | Ainda não testado |
 | Outros agentes | 🔜 Planejado | Sem suporte verificado até agora |
 
-Legenda: ✅ testado e funcionando · 🟡 funciona com ressalvas · 🔜 planejado, sem teste.
+Legenda: ✅ testado e funcionando · 🔜 planejado, sem teste.
 
 A forma mais simples usa o instalador [`skills`](https://github.com/vercel-labs/skills)
 (precisa de Node.js):
@@ -69,18 +69,20 @@ npx skills add shmach/studytron_3000 --skill ldd -a claude-code -g --copy
 
 # só no projeto atual (.claude/skills/ldd)
 npx skills add shmach/studytron_3000 --skill ldd -a claude-code --copy
+
+# Antigravity (no projeto atual, em .agents/skills/ldd)
+npx skills add shmach/studytron_3000 --skill ldd -a antigravity --copy
 ```
 
-Para atualizar depois: `npx skills update`. Testado com o **Claude Code**; o instalador
-também aceita outros agentes pela opção `-a` (veja `npx skills add --help`), mas eles ainda
-não foram verificados com esta skill.
+Para atualizar depois: `npx skills update`. Testado com o **Claude Code** e o **Antigravity**;
+o instalador também aceita outros agentes pela opção `-a` (veja `npx skills add --help`), mas
+eles ainda não foram verificados com esta skill.
 
 Instalação manual:
 
 - **Claude Code:** copie a pasta `skills/ldd/` para `~/.claude/skills/ldd`.
-- **Antigravity:** ele não lê `~/.claude/skills`. Empacote a skill como plugin (uma pasta com
-  `plugin.json` contendo `{"name": "ldd"}` e a pasta `skills/ldd/` copiada para
-  `skills/ldd`) e rode `agy plugin install <pasta>`.
+- **Antigravity:** ele não lê `~/.claude/skills`. Copie a pasta `skills/ldd/` para
+  `.agents/skills/ldd` no seu projeto.
 
 ## Estrutura
 
