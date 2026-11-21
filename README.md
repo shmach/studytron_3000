@@ -34,6 +34,23 @@ ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 
 ### Instalar a skill no agente
 
+A forma mais simples usa o instalador [`skills`](https://github.com/vercel-labs/skills)
+(precisa de Node.js):
+
+```sh
+# global: fica disponível em todos os projetos (~/.claude/skills/ldd)
+npx skills add shmach/studytron_3000 --skill ldd -a claude-code -g --copy
+
+# só no projeto atual (.claude/skills/ldd)
+npx skills add shmach/studytron_3000 --skill ldd -a claude-code --copy
+```
+
+Para atualizar depois: `npx skills update`. Testado com o **Claude Code**; o instalador
+também aceita outros agentes pela opção `-a` (veja `npx skills add --help`), mas eles ainda
+não foram verificados com esta skill.
+
+Instalação manual:
+
 - **Claude Code:** copie a pasta `skills/ldd/` para `~/.claude/skills/ldd`.
 - **Antigravity:** ele não lê `~/.claude/skills`. Empacote a skill como plugin (uma pasta com
   `plugin.json` contendo `{"name": "ldd"}` e a pasta `skills/ldd/` copiada para
