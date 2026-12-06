@@ -4,6 +4,29 @@
  */
 
 export interface paths {
+  '/health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Health
+     * @description Answers as soon as the server accepts requests.
+     *
+     *     The desktop app polls this after starting the server, to know when it is safe to open the
+     *     window. It does no work on purpose: if it answers, the server is up.
+     */
+    get: operations['get_health'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/settings': {
     parameters: {
       query?: never;
@@ -349,6 +372,14 @@ export interface components {
       /** Detail */
       detail?: components['schemas']['ValidationError'][];
     };
+    /** Health */
+    Health: {
+      /**
+       * Status
+       * @constant
+       */
+      status: 'ok';
+    };
     /** Job */
     Job: {
       /** Id */
@@ -517,6 +548,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  get_health: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Health'];
+        };
+      };
+    };
+  };
   get_settings: {
     parameters: {
       query?: never;
