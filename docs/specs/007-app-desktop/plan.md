@@ -191,3 +191,8 @@ uv run ruff format --check packages/course-parser apps/studytron_3000/local-serv
 ## Registro
 
 - 2026-11-21: plano escrito. Nenhum passo iniciado.
+- 2026-12-06: Passo 2 concluído. `local-server.spec` (PyInstaller `--onedir`, Python 3.13) gera
+  `dist/local-server/` com 37 MB. Executável rodado com `PATH` reduzido a `System32`: `/docs`
+  e `/agents` respondem 200, servidor pronto em ~1,5 s. PyInstaller declarado como dependência de
+  desenvolvimento do `local-server`. Comparação `--onefile` x `--onedir` adiada: seguimos com
+  `--onedir` (a pasta `_internal` entra como `resources` no Tauri, Passo 4).
