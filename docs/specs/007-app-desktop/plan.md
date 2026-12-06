@@ -196,3 +196,8 @@ uv run ruff format --check packages/course-parser apps/studytron_3000/local-serv
   e `/agents` respondem 200, servidor pronto em ~1,5 s. PyInstaller declarado como dependência de
   desenvolvimento do `local-server`. Comparação `--onefile` x `--onedir` adiada: seguimos com
   `--onedir` (a pasta `_internal` entra como `resources` no Tauri, Passo 4).
+- 2026-12-06: Passo 3 concluído no código. Servidor: CORS extra por `STUDYTRON_CORS_ORIGINS`,
+  `GET /health` (questão aberta 3 resolvida: rota própria) e `--port`/`STUDYTRON_PORT`.
+  Client: `initApi()` resolve a URL da API antes de montar o React (`invoke('get_api_base_url')`
+  no Tauri; `VITE_API_BASE_URL` no navegador). O comando `get_api_base_url` ainda não existe no
+  Rust: entra no Passo 4.
