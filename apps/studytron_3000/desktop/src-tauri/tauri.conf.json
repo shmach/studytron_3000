@@ -1,18 +1,18 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "desktop",
+  "productName": "studytron_3000",
   "version": "0.1.0",
-  "identifier": "studytron",
+  "identifier": "dev.studytron3000.desktop",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "beforeDevCommand": "npm --prefix ../client run dev",
+    "devUrl": "http://localhost:3000",
+    "beforeBuildCommand": "npm --prefix ../client run build",
+    "frontendDist": "../../client/dist"
   },
   "app": {
     "windows": [
       {
-        "title": "desktop",
+        "title": "Studytron 3000",
         "width": 800,
         "height": 600
       }
