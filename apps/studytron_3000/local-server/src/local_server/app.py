@@ -5,6 +5,8 @@ for the `remote` adapter, so the frontend talks to this server exactly as it wil
 talk to the hosted API later.
 """
 
+import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -19,6 +21,21 @@ DEV_ORIGINS = [
     "http://localhost:5173",
 ]
 
+EXTRA_ORIGINS_ENV = "STUDYTRON_CORS_ORIGINS"
+
+
+def get_allowed_origins() -> list[str]:
+    """Origins the browser may call this server from: the dev ones plus any extras.
+
+    The desktop app serves the client from the WebView (`http://tauri.localhost` on Windows,
+    `tauri://localhost` on macOS/Linux), not from `localhost:3000`, so Tauri passes its origin
+    in `STUDYTRON_CORS_ORIGINS` (comma separated). Read on every call so tests can change it.
+    """
+    raw = os.environ.get(EXTRA_ORIGINS_ENV, "")
+    extras = [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return [*DEV_ORIGINS, *extras]
+
+
 app = FastAPI(
     title="course-builder local server",
     version="0.1.0",
@@ -27,7 +44,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=DEV_ORIGINS,
+    allow_origins=get_allowed_origins(),
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
