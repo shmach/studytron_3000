@@ -429,6 +429,8 @@ export interface components {
       generated: string;
       /** Covers */
       covers: string[];
+      /** Guidance */
+      guidance?: ('guided' | 'scaffolded' | 'independent') | null;
       /** Content */
       content: string;
     };
@@ -517,6 +519,8 @@ export interface components {
       weak_points: string[];
       /** Last Reviewed */
       last_reviewed?: string | null;
+      /** Guidance */
+      guidance?: ('guided' | 'scaffolded' | 'independent') | null;
     };
     /** TopicStatusUpdate */
     TopicStatusUpdate: {

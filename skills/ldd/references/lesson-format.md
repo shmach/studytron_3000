@@ -1,10 +1,15 @@
 # Lesson format (`lessons/<topic-id>-<slug>.md`)
 
-A lesson covers ONE topic from the curriculum, working through its subtopics
-in order. Target length: enough to genuinely teach the topic at the configured
-depth — typically 800–2000 words for `standard`; mini-courses (`depth: quick`)
-can be shorter. Never pad; never compress because of length concerns (split
-the topic instead, see SKILL.md).
+A lesson covers ONE topic from the curriculum, working through its subtopics in
+order. Target length: enough to teach the topic at the configured depth,
+typically 800–2000 words for `standard` (code excluded); mini-courses
+(`depth: quick`) can be shorter. Never pad; never compress because of length
+(split the topic instead, see `SKILL.md`). Teaching rules are in
+`teaching-principles.md`; run `lesson-checklist.md` before saving.
+
+Section headings and the bold labels below are fixed structure keys (tools
+parse them) and stay in English. Everything else is written in the course
+language.
 
 ## Structure
 
@@ -12,65 +17,82 @@ the topic instead, see SKILL.md).
 ---
 course: "java-backend"
 topic: "2.3"
-title: "Exception handling"   # in the course output language
+title: "Exception handling"        # in the course output language
 generated: 2026-08-29
-covers: ["2.3.1", "2.3.2", "2.3.3"]
-spec_refs: ["3.2"]            # project/mini courses only
-concepts: ["checked-exceptions", "try-with-resources"]   # same names as concept-index.md
+covers: ["2.3.1", "2.3.2"]
+guidance: guided                   # project/mini only: guided | scaffolded | independent
+spec_refs: ["3.2"]                 # project/mini only
+concepts: ["checked-exceptions"]   # same names as concept-index.md
 ---
 
 # 2.3 — <Topic title>
 
-## Quick review            <- ONLY when reinforcement check found weak points
-A few paragraphs revisiting the specific weak_points flagged in earlier
-topics, connecting them to today's topic. Reference the earlier lesson file
-by name; do not re-teach it.
+## Quick review            <- ONLY when the reinforcement check found weak points
+A few paragraphs on the specific weak_points flagged earlier, referencing the
+earlier lesson file by name without re-teaching it.
 
 ## Where we are
-2–3 sentences connecting this topic to the previous one and to the course
-goal. Assume the reader may be returning after days away.
+2–3 sentences linking the previous topic to this one and to the course goal.
+Assume the reader may be coming back after days away.
 
 ## In your project         <- ONLY project/mini courses
-What part of the learner's project this topic helps build: the spec section,
-the module or files involved, and the build checkpoint they will reach.
+Which spec section this serves, then the table of files this lesson touches:
+
+| # | File | Action | Step |
+|---|------|--------|------|
+| 1 | `src/app/orders.py` | create | 2 |
+| 2 | `src/app/main.py` | add after `app = FastAPI()` | 3 |
+
+Plus one line on the build checkpoint the learner will reach.
 
 ## <Subtopic 1 title>
-The actual teaching content...
+The concept: why, then how. Illustrations are labelled `Read only`.
 
 ## <Subtopic 2 title>
 ...
 
+## Project steps           <- project/mini courses; required for guided/scaffolded
+### Step 1 — <short goal>
+One to three lines: what this step achieves and why it comes now.
+
+**File:** `path/from/project/root` · **Action:** create
+(code block)
+
+**Verify:** the command to run, in which directory, and what should appear.
+
+### Step 2 — ...
+
 ## Build checkpoint        <- ONLY project/mini courses
-The observable outcome that tells the learner the topic is done in their
-project (an endpoint that responds, a test that passes). Describe it; do not
-implement it for them.
+The observable outcome that proves the topic is done in the project (an
+endpoint that responds, a test that passes, a screen that renders).
+
+## Verify before you apply <- ONLY when something could not be confirmed
+Each unconfirmed item: what it is, the doc page/section that settles it, and
+what to change if it differs.
 
 ## Key takeaways
-3–6 bullet points, concrete and testable.
+3–6 concrete, testable bullets.
 
 ## What's next
 One line: the next topic and why it follows.
 ```
 
-## Teaching style
+## By guidance level
 
-- Build on vocabulary and examples used in earlier lessons of the same course
-  (that's why SKILL.md requires reading recent lessons first). Recurring
-  example domains (for example the same toy project growing across lessons)
-  are strongly encouraged — continuity is what makes this feel like a course
-  rather than disconnected articles. In project and mini courses the recurring
-  domain is the learner's own project.
-- Explain *why* before *how*. Analogies are welcome when the config's tone
-  allows them.
-- Code blocks: complete and runnable where practical; variable names and
-  comments in English. In project courses, use the project's real names and
-  conventions, and show the *concept* in a small example rather than writing
-  the learner's feature for them.
-- Point to the official documentation by name and section. Include a URL only
-  if you are certain it is correct; never invent links.
-- Do not re-teach concepts the concept index marks `solid` or `practiced`;
-  link to the earlier lesson instead.
-- For language-learning courses, adapt naturally: "code blocks" become
-  example dialogues/vocabulary tables, and takeaways become phrases to retain.
-- End without asking follow-up questions inside the file — the file must stand
-  alone as reading material. Conversational follow-ups belong in chat.
+- `guided`: "Project steps" contains the full code of every file in "Files
+  touched". The subtopic sections explain; the steps apply.
+- `scaffolded`: steps give structure with `TODO` markers and the exact file
+  and action; the explanation above them supplies what is needed to fill the
+  blanks. Provide the solution only if `full_solutions` allows and the learner
+  asks.
+- `independent`: replace "Project steps" with a short goal-and-criteria
+  description; no code to apply (illustrations stay `Read only`).
+- General courses (`type: course`) have no "In your project", "Project steps"
+  or "Build checkpoint". Their code blocks still carry labels (practice
+  snippets use `Run in` / `File` inside a practice folder named in the lesson).
+
+## Language-learning and non-code courses
+
+"Code blocks" become example dialogues and vocabulary tables, "Verify"
+becomes a self-test the learner can do, and takeaways become phrases to
+retain.

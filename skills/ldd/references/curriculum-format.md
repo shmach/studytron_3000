@@ -61,6 +61,7 @@ project:
   stack: ["nestjs", "typescript"]
   learner_knows: []
   learner_unknown: []
+  versions: {nestjs: "10.x"}   # technology versions lessons must target
   root: ""               # optional path of the project repository
   spec_paths: ["docs/spec.md"]
   spec_synced: 2026-11-15
@@ -73,6 +74,7 @@ spec_refs: ["3.2"]       # spec sections this topic serves ([] if removed from t
 concepts: ["dependency-injection", "providers"]   # names as in concept-index.md
 checkpoint: "POST /orders returns 201 and persists the order"
 spec_stale: false        # true when the spec changed and the scope needs review
+guidance: guided         # guided | scaffolded | independent; set when the lesson is generated
 ```
 
 Project courses may end with an unchecked, state-less appendix
@@ -103,7 +105,14 @@ outlined carries the line `> Outline only: expand before generating lessons.`
 
 ## Status semantics
 
-- `pending` — nothing generated yet
-- `in_progress` — lesson generated, exercises not yet attempted or incomplete
-- `completed` — lesson done and attempts show acceptable understanding
-- `review` — attempts revealed gaps; next lesson must open with reinforcement
+Status tracks the **learner's** progress, not what has been generated.
+
+- `pending`: not started (default, including "no lesson generated yet").
+  Never `in_progress` without an existing lesson file.
+- `in_progress`: the lesson was generated and the learner is studying it. Set
+  when the lesson is written.
+- `completed`: the learner finished the topic. Set only after the learner
+  confirms (or edits the file by hand); at that moment also tick the topic's
+  subtopic checkboxes.
+- `review`: the learner wants to revisit it, or attempts revealed gaps; the
+  next lesson opens with a reinforcement section.

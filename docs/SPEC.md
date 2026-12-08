@@ -54,7 +54,7 @@ A skill e o servidor nunca assumem "é arquivo": passam por um adapter
 
 ```
 studytron_3000/
-  skills/ldd/                      Skill ldd (SKILL.md, references/, assets/)
+  skills/ldd/                      Skill ldd (SKILL.md, workflows/, references/, assets/, scripts/)
   packages/course-parser/        Python: Markdown -> Pydantic (src/course_parser, tests/)
   apps/studytron_3000/local-server/             Python: FastAPI (src/local_server, main.py)
   apps/studytron_3000/client/                     React + Vite + TS (Node, fora do workspace uv)
@@ -117,6 +117,7 @@ Corpo:
   | `perceived_difficulty` | vazio \| `easy` \| `ok` \| `hard` |
   | `weak_points` | lista de strings curtas |
   | `last_reviewed` | data ISO ou vazio |
+  | `guidance` | opcional: `guided` \| `scaffolded` \| `independent`; definido ao gerar a aula |
 
 - Subtópicos: `- [ ] **N.M.K <nome>** — <2–3 linhas de escopo>` (`[x]` quando
   concluído). Linhas seguintes não vazias continuam a descrição.
@@ -138,9 +139,11 @@ edições manuais do Obsidian).
 ### Aulas — `lessons/<topic-id>-<slug>.md`
 
 Front matter: `course`, `topic`, `title`, `generated`, `covers` (lista de ids de
-subtópicos). Corpo livre em Markdown: seção opcional "Quick review" (reforço de
-`weak_points`), "Where we are", uma seção por subtópico, "Key takeaways",
-"What's next". Sem perguntas de follow-up dentro do arquivo.
+subtópicos) e, em cursos `project`/`mini`, `guidance` (`guided|scaffolded|independent`).
+Corpo em Markdown: seção opcional "Quick review" (reforço de `weak_points`), "Where we
+are", uma seção por subtópico, "Key takeaways", "What's next"; cursos `project`/`mini`
+acrescentam "In your project", "Project steps" e "Build checkpoint". Estrutura completa
+em `skills/ldd/references/lesson-format.md`. Sem perguntas de follow-up dentro do arquivo.
 
 ### Exercícios — `exercises/<topic-id>-<slug>.md`
 
@@ -178,13 +181,13 @@ planejado — daí a escolha de Python). **Somente leitura**, exceto
 
 | Modelo | Campos |
 | --- | --- |
-| `TopicMeta` | `id`, `status: TopicStatus` (default `pending`), `perceived_difficulty \| None`, `weak_points=[]`, `last_reviewed \| None` |
+| `TopicMeta` | `id`, `status: TopicStatus` (default `pending`), `perceived_difficulty \| None`, `weak_points=[]`, `last_reviewed \| None`, `guidance: GuidanceLevel \| None` |
 | `TopicStatus` | alias de `Literal['pending', 'in_progress', 'completed', 'review']`; fonte única dos valores válidos, usada pelo modelo, pelo escritor e pela API |
 | `Subtopic` | `id`, `title`, `description`, `completed=False` |
 | `Topic` | `meta: TopicMeta`, `title`, `subtopics` |
 | `Module` | `title`, `description`, `topics` |
 | `Course` | `course`, `slug`, `created`, `depth`, `level`, `goal`, `language`, `overview`, `modules` |
-| `Lesson` | `course`, `topic`, `title`, `generated`, `covers`, `content` |
+| `Lesson` | `course`, `topic`, `title`, `generated`, `covers`, `guidance \| None`, `content` |
 | `ExerciseSet` | `course`, `topic`, `generated`, `difficulty_target`, `content` |
 | `Attempt` | `course`, `topic`, `attempt`, `date`, `score`, `result`, `weak_points`, `content` |
 | `CourseBundle` | `course`, `lessons`, `exercise_sets`, `attempts` |
@@ -594,7 +597,7 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 
 | Item | Observação |
 | --- | --- |
-| Skill `ldd` | 5 workflows, formatos em `skills/ldd/references/`; validada com cursos reais |
+| Skill `ldd` | 8 workflows em `skills/ldd/workflows/`, formatos em `skills/ldd/references/`, validador em `skills/ldd/scripts/validate.py` |
 | `course-parser` | modelos, parsers, loader do vault, CLI, testes com fixtures reais |
 | `local-server` | leitura de cursos/aulas/exercícios, exclusão, criação de curso e geração de aula e exercícios por job, mudança de status, listagem de jobs, CORS, export OpenAPI; testes com CLI simulada |
 | Frontend base | Vite + Tailwind + shadcn, tipos gerados, TanStack Query, roteamento |

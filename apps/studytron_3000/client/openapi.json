@@ -1076,6 +1076,22 @@
             "type": "array",
             "title": "Covers"
           },
+          "guidance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "scaffolded",
+                  "independent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance"
+          },
           "content": {
             "type": "string",
             "title": "Content"
@@ -1312,6 +1328,22 @@
               }
             ],
             "title": "Last Reviewed"
+          },
+          "guidance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guided",
+                  "scaffolded",
+                  "independent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance"
           }
         },
         "type": "object",

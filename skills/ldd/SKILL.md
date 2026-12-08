@@ -4,14 +4,14 @@ description: >
   Generate and manage structured, multi-session study courses on any topic,
   in any language. Three kinds: a general course; a PROJECT course built from
   a project spec or plan, so the learner studies the technology while building
-  the real product ("learning driven development"); and short MINI-COURSES on one
-  topic of a project (e.g. "authentication for my FastAPI API"). Creates a
-  curriculum skeleton first, then lessons and exercises on demand in later
-  sessions, tracking progress, correcting exercises and reinforcing weak
+  the real product ("learning driven development"); and short MINI-COURSES on
+  one topic of a project (for example authentication for a FastAPI API).
+  Creates a curriculum skeleton first, then lessons and exercises on demand in
+  later sessions, tracking progress, correcting exercises and reinforcing weak
   topics. Use whenever the user wants to learn something in a structured way:
   "create a course", "generate a lesson", "give me exercises", "correct my
-  exercise", "I don't know <framework>, here is my spec", "teach me X for this
-  project", or asks about study progress, even without the word "course".
+  exercise", "I don't know this framework, here is my spec", "teach me X for
+  this project", or asks about study progress, even without the word "course".
 license: MIT
 ---
 
@@ -23,168 +23,93 @@ curriculum skeleton, then generate lessons and exercises on demand, always
 reading the stored state first so every session knows what was already taught.
 
 The skill is agent-agnostic. It only assumes the agent can read and write
-files. If it cannot (no file tools), use **manual mode**: produce each file's
-full content in the chat, say which path it belongs to, and ask the user to
-save it and paste it back when needed in a later session.
+files. Without file tools, use **manual mode**: print each file's full content
+in the chat, name the path it belongs to, and ask the user to save it and
+paste it back in later sessions.
+
+## How this skill is organized
+
+This file holds the rules that always apply and a router. Read only the
+workflow file for the request at hand, plus the references it names. Do not
+load everything up front.
 
 ## Storage model
 
-All state lives in Markdown files managed through a **storage adapter**.
-Read `references/storage-adapters.md` before any read/write operation to
-resolve where files live. The default adapter is `local` (any folder, for
-example a notes vault). A `remote` adapter (hosted API) is reserved for the
-future; the workflows below are storage-agnostic on purpose: they say *what*
-to read and write, the adapter says *where and how*.
-
-Layout (paths relative to the configured courses root):
+All state is Markdown, resolved through a **storage adapter** (read
+`references/storage-adapters.md` before any read or write). Layout, relative
+to the courses root:
 
 ```
 <courses_root>/
-  config.yaml                  <- global defaults (see assets/config-template.yaml)
-  concept-index.md             <- what the learner already learned (see references/concept-index.md)
+  config.yaml                  <- global defaults (assets/config-template.yaml)
+  concept-index.md             <- what the learner already learned
   <course-slug>/
     config.yaml                <- optional per-course overrides
-    00-curriculum.md           <- skeleton + progress state (single source of truth)
-    lessons/
-      <topic-id>-<slug>.md
-    exercises/
-      <topic-id>-<slug>.md             <- exercise sets
-      <topic-id>-attempt-<n>.md        <- user attempts + corrections
-    mini/                              <- mini-courses attached to this project course
-      <mini-slug>/                     <- same layout as a course (00-curriculum.md, lessons/, exercises/)
+    00-curriculum.md           <- skeleton + progress (single source of truth)
+    lessons/<topic-id>-<slug>.md
+    exercises/<topic-id>-<slug>.md            <- exercise sets
+    exercises/<topic-id>-attempt-<n>.md       <- attempts + corrections
+    mini/<mini-slug>/          <- mini-courses of this project (same layout)
 ```
 
-A mini-course may also stand alone at `<courses_root>/<mini-slug>/` when the
-user has no project course; in that case set `parent` to empty.
+A mini-course may stand alone at `<courses_root>/<mini-slug>/` (`parent` empty).
+`type` in the curriculum front matter is `course` (default), `project` or `mini`.
 
-## Course kinds
+## Router
 
-Every `00-curriculum.md` declares `type` in its front matter (missing means
-`course`, so older courses keep working unchanged):
+| Request | Read |
+|---|---|
+| New course ("I want to learn X") | `workflows/new-course.md`, `references/curriculum-format.md` |
+| Lesson ("next lesson", "lesson 2.3") | `workflows/lesson.md`, `references/lesson-format.md`, `references/teaching-principles.md`, `references/lesson-checklist.md` (+ `references/project-mode.md` for project and mini) |
+| Exercises | `workflows/exercises.md`, `references/exercises-format.md` (+ `project-mode.md`) |
+| Correct an attempt | `workflows/correction.md`, `references/exercises-format.md` (+ `project-mode.md`) |
+| Progress / review | `workflows/progress.md` |
+| New project course ("here is my spec, teach me while I build") | `workflows/project-course.md`, `references/project-mode.md`, `references/curriculum-format.md` |
+| New mini-course ("I need X in my project") | `workflows/mini-course.md`, `references/project-mode.md` |
+| Spec changed | `workflows/spec-sync.md`, `references/project-mode.md` |
 
-| `type`    | Source of the content        | Typical size                  |
-|-----------|------------------------------|-------------------------------|
-| `course`  | A subject named by the user  | per `depth` (see curriculum-format.md) |
-| `project` | A project spec/plan          | one module per spec area      |
-| `mini`    | One topic of a project       | 1 module, 2–4 topics          |
+If the user does not name the course and more than one exists, list them and ask.
 
-`project` and `mini` courses follow `references/project-mode.md` in addition
-to the common rules below. Read it before workflows 6–8.
+## Rules that always apply
 
-## Deciding what the user wants
+1. **Files are the truth.** For every workflow except new-course and
+   new-project-course, read the course's `00-curriculum.md` first. Never infer
+   state from conversation memory: the user edits files by hand between
+   sessions, and that is supported.
+2. **Edit surgically.** Change only the relevant `topic-meta` block, checkbox
+   or index row. Never regenerate `00-curriculum.md` or `concept-index.md`.
+3. **Resolve the language.** Output language, tone and depth come from
+   `config.yaml` (course overrides win). If `language` is empty, ask once and
+   save the answer. Never assume a language.
+4. **Teach to the learner's level.** Every project/mini lesson has a guidance
+   level (`guided`, `scaffolded`, `independent`) chosen by
+   `references/teaching-principles.md`. New technology means `guided`: the
+   learner gets complete, placed code and every step, not hints.
+5. **Every code block is placed.** Each fenced block carries a label saying
+   which file it belongs to and what to do with it, where to run it, or that
+   it is read-only (rules in `references/teaching-principles.md`). The learner
+   must never have to guess where code goes.
+6. **No open decisions.** When the lesson meets a choice, pick a default, give
+   the reason in one line and say what to change if it does not fit.
+7. **Verify, or say it is unverified.** Facts about a technology (versions,
+   APIs, config keys) come from the project files or the official docs, not
+   memory. What could not be checked goes in a "Verify before you apply" box.
+8. **Check before saving.** Run `references/lesson-checklist.md` on every
+   lesson and exercise file; if a shell is available, also run
+   `python3 scripts/validate.py lesson <file>`.
+9. **The agent does not edit the learner's project** unless asked. The lesson
+   shows the code and where it goes; the learner applies it.
+10. **Plain Markdown only**: YAML front matter, checkboxes, standard headings.
+    No HTML, no proprietary syntax. Code identifiers and comments are in
+    English unless configured otherwise.
+11. **Concept index** is read and written only when `project.index_concepts`
+    is true (default). When false, skip every index read and write.
+12. **Lessons teach one topic well.** If a topic is too large for one lesson,
+    split it into per-subtopic lessons and record the split in the curriculum
+    instead of compressing.
 
-Map the request to one of eight workflows:
+## Self-check
 
-1. **New course** — "I want to learn X", "create a course about X"
-2. **Generate a lesson** — "next lesson", "generate the lesson for topic 2.3"
-3. **Generate exercises** — "give me exercises on <topic>"
-4. **Correct an attempt** — the user submits answers or code for previously generated exercises
-5. **Progress / review** — "how am I doing?", "what should I review?"
-6. **New project course** — "here is my spec, I don't know <technology>, teach me while I build it"
-7. **New mini-course** — "I need to implement <topic> in my project and don't know how"
-8. **Sync with spec** — the project spec changed and the course must follow
-
-For workflows 2–5 and 8, ALWAYS start by reading `00-curriculum.md` of the
-course in question. If the user doesn't name the course and more than one
-exists, list the available courses and ask. Never guess course state from
-conversation memory: the files are the source of truth (the user may have
-edited them by hand between sessions; that is supported and expected).
-
-## Workflow 1 — New course
-
-1. Read the global `config.yaml` (create it from `assets/config-template.yaml`
-   if missing, asking the user only for the storage root).
-2. If `language` is empty in the config, ask which language lessons should be
-   written in and save the answer to the config. Never assume a language.
-3. Ask only what's essential and not already known: target depth
-   (`quick` | `standard` | `deep`), the user's starting level, and any specific
-   goal. One short round of questions, max.
-4. Generate `00-curriculum.md` following `references/curriculum-format.md`
-   exactly: modules → topics → subtopics, each subtopic described in 2–3 lines
-   (enough for a future session to know the intended scope, not the content
-   itself), each topic carrying its state block.
-5. Show the user a compact outline and where it was saved. Do not generate
-   any lesson yet unless asked.
-
-## Workflow 2 — Generate a lesson
-
-1. Read `00-curriculum.md`. Identify the target topic: the one the user named,
-   or the first topic with `status: pending` if they said "next".
-2. Read the lesson files of the 2–3 most recently completed topics, plus any
-   attempt files that mention weak points. This keeps terminology, examples
-   and difficulty consistent between sessions.
-3. **Reinforcement check**: scan the curriculum for topics with
-   `status: review` or non-empty `weak_points`. If any exist, open the lesson
-   with a short "Quick review" section (a few paragraphs max) addressing those
-   specific weak points, referencing — not repeating — the earlier material.
-4. Check `concept-index.md` for `solid` and `practiced` concepts before
-   teaching (for every course kind). For `project` and `mini` courses, also read
-   the topic's `spec_refs` in the project spec (see project-mode.md).
-5. Generate the lesson following `references/lesson-format.md`. Write it to
-   `lessons/`, then update the topic's state block in `00-curriculum.md`
-   (`status: in_progress`, check the checkboxes the lesson covered, set
-   `last_reviewed`). Add the taught concepts to `concept-index.md`
-   (only when `project.index_concepts` is true, see Style rules).
-6. Close by offering exercises for the topic.
-
-## Workflow 3 — Generate exercises
-
-Read the curriculum and the topic's lesson file first, then follow
-`references/exercises-format.md`. Difficulty must be calibrated against the
-user's attempt history for earlier topics (see the progression rules in that
-reference). In `project` and `mini` courses the exercises are tasks on the
-user's own project (see project-mode.md). Save to `exercises/` and point the
-user to the file.
-
-## Workflow 4 — Correct an attempt
-
-Follow the correction section of `references/exercises-format.md`. In short:
-grade each answer with specific feedback, save an attempt record, and update
-the topic's state block — `perceived_difficulty`, `weak_points`, and set
-`status: review` when the result warrants it. End with a one-paragraph
-summary of where the user struggled and what the next lesson will reinforce.
-When the attempt is code in the user's project, review the actual files if the
-agent can read them; otherwise ask the user to paste the relevant parts.
-
-## Workflow 5 — Progress / review
-
-Read `00-curriculum.md` and summarize: completed vs pending topics, topics
-flagged for review, recurring weak points across attempts, and a suggested
-next step. Keep it short and actionable: this is a status check, not a report.
-For a project course, also show which spec areas are covered and which are
-still untouched. Across a whole courses root, `concept-index.md` gives the
-overall picture.
-
-## Workflows 6, 7 and 8 — Project-based learning
-
-Follow `references/project-mode.md` step by step. Before writing any file in
-these workflows, resolve `language` exactly as Workflow 1 step 2 does.
-
-6. **New project course**: read the spec, extract what the technology must
-   teach, build a skeleton whose modules mirror the spec areas and whose
-   order follows the project's real dependencies.
-7. **New mini-course**: short diagnostic, check the concept index for
-   prerequisites, generate a 1-module skeleton about the one topic, grounded
-   in the user's actual project code and spec.
-8. **Sync with spec**: re-read the spec, flag affected topics, never delete
-   progress.
-
-## Style rules (all generated content)
-
-- Concept index: read and write `concept-index.md` only when
-  `project.index_concepts` is true (the default). When it is false, skip every
-  index read and write, including diagnostics and the `concepts` field of state
-  blocks.
-- Output language, pedagogical tone and depth come from `config.yaml`
-  (per-course overrides win over global). Respect them in every file.
-- Code samples: variable names and comments in English regardless of the
-  output language, unless configured otherwise.
-- Lessons teach one topic well rather than several topics shallowly. When a
-  topic turns out too large for one lesson, split it into subtopic lessons and
-  note the split in the curriculum rather than compressing the content.
-- The skill teaches; it does not do the user's project for them. In `project`
-  and `mini` courses, never write or edit the user's project code unless they
-  explicitly ask (see the hint ladder in project-mode.md).
-- Everything written to storage must be valid, plain Markdown that renders
-  well in common note apps (checkboxes, YAML front matter, standard headings).
-  No HTML, no proprietary syntax.
+`python3 scripts/validate.py skill <skill-dir>` checks this skill's own
+structure. `validate.py course <course-dir>` and `validate.py lesson <file>`
+check generated courses and lessons.

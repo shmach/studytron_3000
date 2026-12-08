@@ -7,6 +7,10 @@ from pydantic import BaseModel
 # status writer, so the list of valid values lives in exactly one place.
 TopicStatus = Literal['pending', 'in_progress', 'completed', 'review']
 
+# How much help a project lesson gives. Optional: general courses and content generated
+# before this field existed do not have it.
+GuidanceLevel = Literal['guided', 'scaffolded', 'independent']
+
 
 class TopicMeta(BaseModel):
     id: str
@@ -14,6 +18,7 @@ class TopicMeta(BaseModel):
     perceived_difficulty: Literal['easy', 'ok', 'hard'] | None = None
     weak_points: list[str] = []
     last_reviewed: date | None = None
+    guidance: GuidanceLevel | None = None
 
 
 class Subtopic(BaseModel):
@@ -53,6 +58,7 @@ class Lesson(BaseModel):
     title: str
     generated: date
     covers: list[str]
+    guidance: GuidanceLevel | None = None
     content: str
 
 

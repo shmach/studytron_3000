@@ -14,10 +14,12 @@ defaults:
   depth: standard         # quick | standard | deep
   tone: informal          # formal | informal
   analogies: true         # allow analogies/metaphors in lessons
+  learner_profile: ""     # free text: what you already know / don't know; used when a course has no project block
   code_style:
     identifiers_language: en   # variable names and comments in code samples
 
 project:                  # used by project and mini courses
-  hint_ladder: true       # give nudges/hints before showing solutions
+  guidance: auto          # auto | guided | scaffolded | independent (auto: decided per topic, see references/teaching-principles.md)
+  hint_ladder: true       # exercises: give nudges/hints before showing solutions
   full_solutions: on_request   # on_request | never
   index_concepts: true    # maintain concept-index.md

@@ -48,6 +48,12 @@ class TestTopicMeta:
         with pytest.raises(ValidationError):
             TopicMeta(id='1.1', status='done')
 
+    def test_guidance_is_optional_and_restricted_to_known_levels(self):
+        assert TopicMeta(id='1.1').guidance is None
+        assert TopicMeta(id='1.1', guidance='guided').guidance == 'guided'
+        with pytest.raises(ValidationError):
+            TopicMeta(id='1.1', guidance='expert')
+
 
 class TestTopicAndModule:
     def test_builds_topic_with_subtopics(self):
@@ -107,6 +113,19 @@ class TestLesson:
         assert lesson.topic == '1.1'
         assert lesson.covers == ['1.1.1', '1.1.2', '1.1.3']
         assert lesson.content == body
+
+    def test_keeps_the_guidance_level(self):
+        lesson = Lesson(
+            course='demo',
+            topic='1.1',
+            title='Demo',
+            generated=date(2026, 12, 7),
+            covers=['1.1.1'],
+            guidance='scaffolded',
+            content='...',
+        )
+
+        assert lesson.guidance == 'scaffolded'
 
 
 class TestExerciseSet:
