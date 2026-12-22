@@ -3,7 +3,7 @@ import json
 import subprocess
 
 import pytest
-from local_server.services import local_process
+from local_server.services import agent_locator, local_process
 from local_server.services.local_process import (
     AgentNotInstalledError,
     CliTimeoutError,
@@ -58,7 +58,7 @@ class TestRunTimeout:
 
         monkeypatch.setattr(local_process.subprocess, "run", hang)
         # The CLI may not be installed where the tests run; pretend it is.
-        monkeypatch.setattr(local_process.shutil, "which", lambda name: name)
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: name)
 
         with pytest.raises(CliTimeoutError, match="timed out after 300s") as caught:
             asyncio.run(LocalProcess(prompt="hi").run(cwd="."))
@@ -101,7 +101,7 @@ class TestExtractResultAntigravity:
 
 class TestCommand:
     def test_claude_command(self, monkeypatch):
-        monkeypatch.setattr(local_process.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: f"/bin/{name}")
 
         command = LocalProcess(tool="claude", prompt="hi").args_for_tool()
 
@@ -115,7 +115,7 @@ class TestCommand:
         ]
 
     def test_antigravity_runs_the_agy_executable(self, monkeypatch):
-        monkeypatch.setattr(local_process.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: f"/bin/{name}")
 
         command = LocalProcess(tool="antigravity", prompt="hi").args_for_tool()
 
@@ -125,7 +125,7 @@ class TestCommand:
     def test_missing_executable_names_the_agent_and_how_to_install_it(
         self, monkeypatch
     ):
-        monkeypatch.setattr(local_process.shutil, "which", lambda name: None)
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: None)
 
         with pytest.raises(
             AgentNotInstalledError, match="Antigravity is not installed"

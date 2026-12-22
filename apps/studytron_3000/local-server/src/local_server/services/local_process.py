@@ -1,7 +1,7 @@
 import asyncio
-import shutil
 import subprocess
 
+from local_server.services.agent_locator import find_executable
 from local_server.services.agents import AGENTS, AgentId
 
 
@@ -42,11 +42,11 @@ def resolve_executable(tool: AgentId) -> str:
     to refuse a request before creating a job that could only fail.
     """
     agent = AGENTS[tool]
-    executable = shutil.which(agent.executable)
+    executable = find_executable(tool)
     if executable is None:
         raise AgentNotInstalledError(
-            f"{agent.display_name} is not installed: `{agent.executable}` was not found "
-            f"on the PATH. {agent.install_hint}"
+            f"{agent.display_name} is not installed: `{agent.executable}` was not found. ",
+            agent.install_hint,
         )
     return executable
 
@@ -77,6 +77,7 @@ class LocalProcess:
                 subprocess.run,
                 command,
                 cwd=cwd,
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
                 timeout=CLI_TIMEOUT_SECONDS,
             )

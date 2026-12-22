@@ -1,10 +1,10 @@
 """Check that an agent CLI is installed and answers, without spending any tokens."""
 
-import shutil
 import subprocess
 
 from pydantic import BaseModel
 
+from local_server.services.agent_locator import find_executable
 from local_server.services.agents import AGENTS, AgentId
 
 CHECK_TIMEOUT_SECONDS = 5
@@ -27,13 +27,13 @@ def check_agent(agent_id: AgentId) -> AgentCheck:
     agent = AGENTS[agent_id]
 
     # `which` first: it needs no process, so a missing agent is answered immediately.
-    executable = shutil.which(agent.executable)
+    executable = find_executable(agent_id)
     if executable is None:
         return AgentCheck(
             available=False,
             error=(
                 f"{agent.display_name} is not installed: `{agent.executable}` was not "
-                f"found on the PATH. {agent.install_hint}"
+                f"found. {agent.install_hint}"
             ),
         )
 
@@ -41,6 +41,7 @@ def check_agent(agent_id: AgentId) -> AgentCheck:
         result = subprocess.run(
             [executable, "--version"],
             # A non-zero exit is handled below as an answer, not raised.
+            stdin=subprocess.DEVNULL,
             check=False,
             capture_output=True,
             text=True,

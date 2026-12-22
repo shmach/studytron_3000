@@ -27,6 +27,7 @@ class Settings(BaseModel):
     # `None` means "not chosen in the app yet": the `VAULT_PATH` environment variable decides.
     vault_path: str | None = None
     recent_vault_paths: list[str] = Field(default_factory=list)
+    agent_paths: dict[AgentId, str] = Field(default_factory=dict)
 
 
 def default_settings_path() -> Path:
