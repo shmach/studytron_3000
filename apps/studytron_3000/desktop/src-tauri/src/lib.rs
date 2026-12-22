@@ -1,11 +1,12 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+mod server;
+
+use serde::{Deserialize, Serialize};
+
 #[tauri::command]
 fn hello() -> String {
     println!("Hello!");
     "hello".to_string()
 }
-
-use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 struct PortRequest {
@@ -31,10 +32,20 @@ fn check_port(request: PortRequest) -> Result<PortStatus, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![hello])
-        .invoke_handler(tauri::generate_handler![check_port])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .invoke_handler(tauri::generate_handler![
+            hello,
+            check_port,
+            server::get_api_base_url
+        ])
+        .setup(|app| server::start(app))
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::Exit = event {
+            server::stop(app_handle);
+        }
+    })
 }
