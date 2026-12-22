@@ -39,7 +39,7 @@ cd apps/studytron_3000/client && npm install && cd ../../..
 ./run.sh
 ```
 
-O servidor sobe em `http://localhost:8000` (docs em `/docs`) e o app em
+O servidor sobe em `http://localhost:8001` (docs em `/docs`) e o app em
 `http://localhost:3000`. Para começar, aponte a pasta dos cursos na tela de *Configurações*
 ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
 

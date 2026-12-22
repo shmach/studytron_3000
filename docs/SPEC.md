@@ -575,7 +575,7 @@ hook de commit roda `prettier --write` e devolve o formato do projeto.
 ## 8. Como rodar
 
 Tudo junto (bash): `./run.sh` — sobe `fastapi dev apps/studytron_3000/local-server/main.py` em
-`:8000` e `npm run dev` do client (exige `apps/studytron_3000/client/node_modules`).
+`:8001` e `npm run dev` do client (exige `apps/studytron_3000/client/node_modules`).
 
 A pasta dos cursos e o agente também podem ser escolhidos na tela de configurações
 (`/settings`); `VAULT_PATH` vira só o valor de reserva.
