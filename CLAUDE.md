@@ -64,3 +64,6 @@ Mudou models Pydantic ou rotas? Regere os tipos TS (`npm run generate:types`).
 - Hook de pre-commit **não é versionado**; após clonar, uma vez:
   `uv tool install pre-commit && pre-commit install`.
 - Rodar tudo: `./run.sh`, ou ver "Como rodar" em `docs/SPEC.md`.
+- App desktop: `npm run tauri dev` em `apps/studytron_3000/desktop` (exige o
+  `local-server` já gerado com PyInstaller). Instalador: `./scripts/build-desktop.sh --bundles nsis`
+  na raiz (exige Rust). Mudou o servidor? O executável precisa ser regerado; o script já faz isso.

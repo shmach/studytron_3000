@@ -1,6 +1,7 @@
 # Plan: Feature 9 — App desktop com Tauri
 
-> **Status: a fazer (nada implementado).** Plano escrito em 2026-11-21. Especificação de origem:
+> **Status: em andamento.** Passos 1 a 5 e 7 concluídos; no Passo 6 falta o teste em máquina
+> limpa. Plano escrito em 2026-11-21. Especificação de origem:
 > [`docs/SPEC.md`](../../SPEC.md), seção 9 (a entrada da Feature 9 entra no último passo).
 > Segue o formato de [`006-configuracoes`](../006-configuracoes/plan.md).
 
@@ -201,3 +202,10 @@ uv run ruff format --check packages/course-parser apps/studytron_3000/local-serv
   Client: `initApi()` resolve a URL da API antes de montar o React (`invoke('get_api_base_url')`
   no Tauri; `VITE_API_BASE_URL` no navegador). O comando `get_api_base_url` ainda não existe no
   Rust: entra no Passo 4.
+- 2026-12-22: Passos 4 e 5 concluídos. O servidor entra como `bundle.resources` (e não
+  `externalBin`), porque o build é `--onedir`. Agentes buscados no caminho configurado, no `PATH`
+  e nas pastas conhecidas de instalação.
+- 2026-12-22: Passo 7 concluído: `scripts/build-desktop.sh` gera o instalador NSIS por usuário
+  (cerca de 21 MB), com README, `SPEC.md` e `CLAUDE.md` atualizados.
+- 2026-12-22: Passo 6 parcial. Instalação testada e funcionando na máquina de desenvolvimento.
+  **Pendente:** o teste numa máquina limpa (sem Python, Node nem Rust), adiado.

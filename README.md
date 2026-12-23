@@ -28,6 +28,24 @@ usar os cursos que ela gera.
 Agentes suportados: **Claude Code** e **Antigravity**. A escolha fica em *Configurações*,
 onde também dá para testar se o agente está instalado e trocar a pasta dos cursos.
 
+## App desktop (Windows)
+
+O StudyTRON 3000 também pode ser instalado como aplicativo, sem precisar de Python nem Node na
+máquina. Ainda não há instalador publicado: por enquanto ele é gerado a partir do repositório,
+com [uv](https://docs.astral.sh/uv/), Node 22+ e [Rust](https://www.rust-lang.org/tools/install)
+(no Git Bash):
+
+```sh
+./scripts/build-desktop.sh --bundles nsis
+```
+
+O instalador (`-setup.exe`) sai em
+`apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`. Ele não é assinado, então o
+Windows pode mostrar um aviso: clique em *Mais informações* e depois em *Executar assim mesmo*.
+Para usar o app, você ainda precisa de um agente instalado (`claude` ou `agy`) e da
+[skill `ldd`](#instalar-a-skill-no-agente). Depois de abrir, escolha a pasta dos cursos em
+*Configurações*.
+
 ## Como rodar
 
 Pré-requisitos: [uv](https://docs.astral.sh/uv/), Node 22+ e pelo menos um agente

@@ -66,7 +66,7 @@ studytron_3000/
     specs/004-feedback-de-jobs/  plano da Feature 7, feedback de jobs e decisões pendentes (encerrada; teste manual e concorrência passaram para a revisão final)
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
-    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; a fazer, nada implementado)
+    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows funcionando, falta o teste em máquina limpa e o CI)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
@@ -591,6 +591,14 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 > `vite.config.ts` fixa a porta do dev server em **3000**; `run.sh` e os READMEs
 > ainda citam 5173. O CORS aceita as duas.
 
+### App desktop
+
+`./scripts/build-desktop.sh --bundles nsis` gera o instalador do Windows em
+`apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`. A ordem é: executável do
+`local-server` (PyInstaller `--onedir`), build do client e bundle do Tauri. O core Rust inicia o
+servidor numa porta livre em `127.0.0.1`, espera o `GET /health`, informa a URL ao client e
+encerra o servidor ao fechar. O vault, a skill e o agente ficam fora do instalador.
+
 ## 9. Estado atual e roadmap
 
 ### Concluído
@@ -786,7 +794,8 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
 - [ ] **Atualização em tempo real:** `watchfiles` observando o vault + SSE do
       FastAPI, para o frontend refletir o que a skill gera sem F5. Hoje o app
       depende de `staleTime` (30 s), refetch no foco e do polling dos jobs.
-- [ ] **Empacotamento desktop (Tauri)**.
+- [ ] **Empacotamento desktop (Tauri)** (Feature 9): instalador do Windows pronto; faltam o
+      teste em máquina limpa, o CI e os outros sistemas.
 - [ ] **Publicar `course-parser` no PyPI** como pacote independente.
 
 ### Decisões adiadas (não descartadas)
