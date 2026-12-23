@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "studytron_3000",
+  "productName": "studyTRON 3000",
   "version": "0.1.0",
   "identifier": "dev.studytron3000.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Studytron 3000",
+        "title": "StudyTRON 3000",
         "width": 800,
         "height": 600,
         "visible": false
@@ -28,6 +28,18 @@
     "targets": "all",
     "resources": {
       "../../local-server/dist/local-server/": "local-server/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "PortugueseBR"
+        ]
+      }
     },
     "icon": [
       "icons/32x32.png",
