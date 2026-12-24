@@ -599,6 +599,13 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 servidor numa porta livre em `127.0.0.1`, espera o `GET /health`, informa a URL ao client e
 encerra o servidor ao fechar. O vault, a skill e o agente ficam fora do instalador.
 
+#### Ícones
+
+Os desenhos ficam em `apps/studytron_3000/desktop/icon-source`: `icon.svg` (a logo completa) e
+`icon-small.svg` (simplificado, para 16 a 48 px e para o favicon do client). Não edite
+`src-tauri/icons` nem `client/public/favicon.svg` à mão: mude o SVG e rode
+`uv run scripts/build_icons.py` na raiz.
+
 #### Publicar uma versão
 
 O workflow `.github/workflows/release.yml` faz o mesmo build no GitHub Actions (só Windows, por

@@ -1,0 +1,23 @@
+<!-- Simplified app icon for 16-48px, where the circuit lines would blur. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1c4d"/>
+      <stop offset="1" stop-color="#040d2c"/>
+    </linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="16" y1="60" x2="400" y2="290">
+      <stop offset="0" stop-color="#22c3ee"/>
+      <stop offset="0.5" stop-color="#3f86ff"/>
+      <stop offset="1" stop-color="#9168ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="216" fill="url(#tile)"/>
+  <g transform="translate(54.4 131.4) scale(2.2)" fill="none" stroke="url(#line)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M208 318C185 284 125 262 40 252V28C130 28 208 50 208 96C208 50 286 28 376 28V252C291 262 231 284 208 318V96"/>
+    <path d="M208 232L122 146M208 232L294 146"/>
+  </g>
+  <g transform="translate(54.4 131.4) scale(2.2)" fill="url(#line)">
+    <circle cx="116" cy="140" r="25"/>
+    <circle cx="300" cy="140" r="25"/>
+  </g>
+</svg>
