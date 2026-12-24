@@ -789,7 +789,7 @@ Plano e passos em `docs/specs/006-configuracoes/plan.md`.
 - [x] **Tela `/settings`:** agente (dropdown, teste e instruções de instalação da skill),
       pasta dos cursos (campo, recentes, trava com job ativo), tema (três botões), idioma e
       link do repositório.
-- [x] `README.md` na raiz do repositório.
+- [x] `README.md` (inglês) e `README.pt-BR.md` na raiz do repositório.
 - [ ] **Passo 11 — link das redes do autor:** fica para quando os endereços forem informados.
 - Fora do escopo: escolher o modelo dentro do agente (o `agy models` mostra que dá), instalar
   o agente ou a skill pelo app, outros agentes, configurações por curso, seletor nativo de

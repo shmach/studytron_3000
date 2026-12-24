@@ -28,7 +28,8 @@ qualquer parte do sistema. Planos de features pontuais: `docs/specs/`.
 ## Convenções de código
 
 - Identificadores e comentários em **inglês**, sempre; documentação e conversa
-  em pt-BR.
+  em pt-BR. Exceção: o README da raiz tem duas versões, `README.md` (inglês, a principal) e
+  `README.pt-BR.md`. Mudou uma? Atualize a outra junto.
 - Todo texto de UI passa por `t()` / `<Trans>` (i18next). Ao adicionar uma
   string, crie a chave em `en.json` **e** `pt-BR.json` e rode
   `npm run check:i18n`. Valores enviados à API e conteúdo do vault não são

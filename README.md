@@ -1,61 +1,63 @@
 # LDD + StudyTRON 3000
 
-Ferramentas para aprender com IA: uma metodologia, uma skill para agentes de código e um app para estudar.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-**LDD (Learning Driven Development)** é a ideia central do projeto: aprender uma tecnologia
-construindo algo real com ajuda de um agente de IA. Em vez de gerar um curso inteiro de uma vez,
-a skill `ldd` cria primeiro um esqueleto (módulos, tópicos e subtópicos) e depois produz aulas e
-exercícios sob demanda, corrige o que você escreve e reforça seus pontos fracos nas aulas
-seguintes. Ela funciona em três modos: curso geral, curso de projeto (parte da spec do seu
-projeto, para você estudar enquanto constrói o produto) e minicurso sobre um problema pontual.
-Tudo é salvo como notas Markdown, o *vault*, que também abre no Obsidian e é a única fonte de
-verdade.
+Tools for learning with AI: a methodology, a skill for coding agents and an app to study with.
 
-**StudyTRON 3000** é um serviço construído sobre o LDD: um app local (FastAPI + React) que lê o
-vault e transforma os cursos em uma experiência de estudo, com trilha de tópicos, aulas,
-exercícios e acompanhamento de progresso. Ele também dispara o agente por você: cria cursos e
-gera aulas e exercícios a partir da interface, sem precisar abrir o terminal. A skill funciona
-sozinha, com qualquer agente que leia e escreva arquivos, e o StudyTRON 3000 é uma das formas de
-usar os cursos que ela gera.
+**LDD (Learning Driven Development)** is the core idea of the project: learning a technology by
+building something real with the help of an AI agent. Instead of generating a whole course at
+once, the `ldd` skill first creates a skeleton (modules, topics and subtopics), then produces
+lessons and exercises on demand, corrects what you write and reinforces your weak points in the
+next lessons. It works in three modes: general course, project course (based on your project's
+spec, so you study while building the product) and mini-course on one specific problem.
+Everything is saved as Markdown notes, the *vault*, which also opens in Obsidian and is the
+single source of truth.
 
-## Como funciona
+**StudyTRON 3000** is a service built on top of LDD: a local app (FastAPI + React) that reads the
+vault and turns the courses into a study experience, with a topic trail, lessons, exercises and
+progress tracking. It also runs the agent for you: it creates courses and generates lessons and
+exercises from the interface, with no need to open a terminal. The skill works on its own, with
+any agent that can read and write files, and StudyTRON 3000 is one of the ways to use the courses
+it generates.
 
-1. Você descreve o que quer aprender e o agente gera o **esqueleto** do curso: módulos,
-   tópicos e subtópicos.
-2. Aulas e exercícios são gerados **sob demanda**, tópico a tópico, pelo app.
-3. Você acompanha o progresso e marca o status de cada tópico.
+## How it works
 
-Agentes suportados: **Claude Code** e **Antigravity**. A escolha fica em *Configurações*,
-onde também dá para testar se o agente está instalado e trocar a pasta dos cursos.
+1. You describe what you want to learn and the agent generates the course **skeleton**: modules,
+   topics and subtopics.
+2. Lessons and exercises are generated **on demand**, topic by topic, from the app.
+3. You track your progress and set the status of each topic.
 
-## App desktop (Windows)
+Supported agents: **Claude Code** and **Antigravity**. You choose one in *Settings*, where you can
+also test whether the agent is installed and change the courses folder.
 
-O StudyTRON 3000 também pode ser instalado como aplicativo, sem precisar de Python nem Node na
-máquina. Por enquanto, só há instalador para Windows.
+## Desktop app (Windows)
 
-1. Baixe o arquivo `-setup.exe` da versão mais recente na página de
-   [Releases](https://github.com/shmach/studytron_3000/releases) e execute.
-2. O instalador ainda não é assinado, então o Windows pode mostrar um aviso: clique em
-   *Mais informações* e depois em *Executar assim mesmo*.
-3. Instale um agente (`claude` ou `agy`) e a [skill `ldd`](#instalar-a-skill-no-agente), se
-   ainda não tiver.
-4. Abra o app e escolha a pasta dos cursos em *Configurações*.
+StudyTRON 3000 can also be installed as an application, with no need for Python or Node on your
+machine. For now, there is only a Windows installer.
 
-### Gerar o instalador a partir do código
+1. Download the `-setup.exe` file of the latest version from the
+   [Releases](https://github.com/shmach/studytron_3000/releases) page and run it.
+2. The installer is not signed yet, so Windows may show a warning: click *More info* and then
+   *Run anyway*.
+3. Install an agent (`claude` or `agy`) and the [`ldd` skill](#installing-the-skill-in-your-agent),
+   if you don't have them yet.
+4. Open the app and choose the courses folder in *Settings*.
 
-Exige [uv](https://docs.astral.sh/uv/), Node 22+ e
-[Rust](https://www.rust-lang.org/tools/install). No Git Bash:
+### Building the installer from source
+
+Requires [uv](https://docs.astral.sh/uv/), Node 22+ and
+[Rust](https://www.rust-lang.org/tools/install). In Git Bash:
 
 ```sh
 ./scripts/build-desktop.sh --bundles nsis
 ```
 
-O instalador sai em `apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`.
+The installer is written to `apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`.
 
-## Como rodar
+## Running from source
 
-Pré-requisitos: [uv](https://docs.astral.sh/uv/), Node 22+ e pelo menos um agente
-instalado (`claude` ou `agy`).
+Prerequisites: [uv](https://docs.astral.sh/uv/), Node 22+ and at least one agent installed
+(`claude` or `agy`).
 
 ```sh
 uv sync
@@ -63,66 +65,66 @@ cd apps/studytron_3000/client && npm install && cd ../../..
 ./run.sh
 ```
 
-O servidor sobe em `http://localhost:8001` (docs em `/docs`) e o app em
-`http://localhost:3000`. Para começar, aponte a pasta dos cursos na tela de *Configurações*
-ou defina `VAULT_PATH` no `.env` de `apps/studytron_3000/local-server`.
+The server runs at `http://localhost:8001` (docs at `/docs`) and the app at
+`http://localhost:3000`. To get started, set the courses folder in the *Settings* screen or define
+`VAULT_PATH` in the `.env` file of `apps/studytron_3000/local-server`.
 
-### Instalar a skill no agente
+### Installing the skill in your agent
 
-#### Agentes compatíveis
+#### Compatible agents
 
-A skill só pede que o agente leia e escreva arquivos, então a meta é rodar em vários agentes de
-código. Situação atual:
+The skill only needs the agent to read and write files, so the goal is to run on several coding
+agents. Current status:
 
-| Agente | Status | Observações |
+| Agent | Status | Notes |
 | --- | --- | --- |
-| Claude Code | ✅ Testado | Instalação com `npx skills` ou manual |
-| Antigravity | ✅ Testado | Instalação com `npx skills` (pasta `.agents/skills/ldd`); o agente lista e usa a skill |
-| Codex | 🔜 Planejado | Ainda não testado |
-| Kimi | 🔜 Planejado | Ainda não testado |
-| Outros agentes | 🔜 Planejado | Sem suporte verificado até agora |
+| Claude Code | ✅ Tested | Install with `npx skills` or manually |
+| Antigravity | ✅ Tested | Install with `npx skills` (`.agents/skills/ldd` folder); the agent lists and uses the skill |
+| Codex | 🔜 Planned | Not tested yet |
+| Kimi | 🔜 Planned | Not tested yet |
+| Other agents | 🔜 Planned | No verified support so far |
 
-Legenda: ✅ testado e funcionando · 🔜 planejado, sem teste.
+Legend: ✅ tested and working · 🔜 planned, not tested.
 
-A forma mais simples usa o instalador [`skills`](https://github.com/vercel-labs/skills)
-(precisa de Node.js):
+The easiest way uses the [`skills`](https://github.com/vercel-labs/skills) installer (requires
+Node.js):
 
 ```sh
-# global: fica disponível em todos os projetos (~/.claude/skills/ldd)
+# global: available in every project (~/.claude/skills/ldd)
 npx skills add shmach/studytron_3000 --skill ldd -a claude-code -g --copy
 
-# só no projeto atual (.claude/skills/ldd)
+# current project only (.claude/skills/ldd)
 npx skills add shmach/studytron_3000 --skill ldd -a claude-code --copy
 
-# Antigravity (no projeto atual, em .agents/skills/ldd)
+# Antigravity (current project, in .agents/skills/ldd)
 npx skills add shmach/studytron_3000 --skill ldd -a antigravity --copy
 ```
 
-Para atualizar depois: `npx skills update`. Testado com o **Claude Code** e o **Antigravity**;
-o instalador também aceita outros agentes pela opção `-a` (veja `npx skills add --help`), mas
-eles ainda não foram verificados com esta skill.
+To update later: `npx skills update`. Tested with **Claude Code** and **Antigravity**; the
+installer also accepts other agents through the `-a` option (see `npx skills add --help`), but
+they have not been verified with this skill yet.
 
-Instalação manual:
+Manual installation:
 
-- **Claude Code:** copie a pasta `skills/ldd/` para `~/.claude/skills/ldd`.
-- **Antigravity:** ele não lê `~/.claude/skills`. Copie a pasta `skills/ldd/` para
-  `.agents/skills/ldd` no seu projeto.
+- **Claude Code:** copy the `skills/ldd/` folder to `~/.claude/skills/ldd`.
+- **Antigravity:** it does not read `~/.claude/skills`. Copy the `skills/ldd/` folder to
+  `.agents/skills/ldd` in your project.
 
-## Estrutura
+## Structure
 
-| Pasta | O que é |
+| Folder | What it is |
 | --- | --- |
-| `skills/ldd/` | a skill `ldd` |
-| `packages/course-parser/` | modelos e leitura do vault |
-| `apps/studytron_3000/local-server/` | API FastAPI que lê o vault e roda o agente |
-| `apps/studytron_3000/client/` | app React |
-| `docs/` | especificação técnica (`docs/SPEC.md`) e planos de features |
+| `skills/ldd/` | the `ldd` skill |
+| `packages/course-parser/` | vault models and parsing |
+| `apps/studytron_3000/local-server/` | FastAPI API that reads the vault and runs the agent |
+| `apps/studytron_3000/client/` | React app |
+| `docs/` | technical specification (`docs/SPEC.md`) and feature plans, in Portuguese |
 
-## Contribuindo
+## Contributing
 
-Leia [`docs/SPEC.md`](docs/SPEC.md) e o [`CLAUDE.md`](CLAUDE.md) antes de mexer no código.
-Os commits seguem Conventional Commits.
+Read [`docs/SPEC.md`](docs/SPEC.md) and [`CLAUDE.md`](CLAUDE.md) before changing the code (both
+are in Portuguese). Commits follow Conventional Commits.
 
-## Licença
+## License
 
-MIT. Veja [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
