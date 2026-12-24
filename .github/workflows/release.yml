@@ -1,0 +1,70 @@
+name: Release desktop app
+
+# A `v*` tag builds the installer and attaches it to a draft release.
+# A manual run only builds it: download the installer from the run's artifacts.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  publish-windows:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(node -p 'require("./apps/studytron_3000/desktop/src-tauri/tauri.conf.json").version')"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in tauri.conf.json"
+            exit 1
+          fi
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Build local-server executable
+        working-directory: apps/studytron_3000/local-server
+        run: uv run --locked pyinstaller --clean --noconfirm local-server.spec
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/studytron_3000/client/package-lock.json
+            apps/studytron_3000/desktop/package-lock.json
+
+      - name: Install client dependencies
+        run: npm --prefix apps/studytron_3000/client ci
+
+      - name: Install desktop dependencies
+        run: npm --prefix apps/studytron_3000/desktop ci
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/studytron_3000/desktop
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: "StudyTRON 3000 v__VERSION__"
+          releaseBody: "Instalador para Windows, gerado automaticamente. O app ainda não é assinado: veja o README para o primeiro uso."
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: false
+          uploadWorkflowArtifacts: true
+          args: "--bundles nsis"

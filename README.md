@@ -31,20 +31,26 @@ onde também dá para testar se o agente está instalado e trocar a pasta dos cu
 ## App desktop (Windows)
 
 O StudyTRON 3000 também pode ser instalado como aplicativo, sem precisar de Python nem Node na
-máquina. Ainda não há instalador publicado: por enquanto ele é gerado a partir do repositório,
-com [uv](https://docs.astral.sh/uv/), Node 22+ e [Rust](https://www.rust-lang.org/tools/install)
-(no Git Bash):
+máquina. Por enquanto, só há instalador para Windows.
+
+1. Baixe o arquivo `-setup.exe` da versão mais recente na página de
+   [Releases](https://github.com/shmach/studytron_3000/releases) e execute.
+2. O instalador ainda não é assinado, então o Windows pode mostrar um aviso: clique em
+   *Mais informações* e depois em *Executar assim mesmo*.
+3. Instale um agente (`claude` ou `agy`) e a [skill `ldd`](#instalar-a-skill-no-agente), se
+   ainda não tiver.
+4. Abra o app e escolha a pasta dos cursos em *Configurações*.
+
+### Gerar o instalador a partir do código
+
+Exige [uv](https://docs.astral.sh/uv/), Node 22+ e
+[Rust](https://www.rust-lang.org/tools/install). No Git Bash:
 
 ```sh
 ./scripts/build-desktop.sh --bundles nsis
 ```
 
-O instalador (`-setup.exe`) sai em
-`apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`. Ele não é assinado, então o
-Windows pode mostrar um aviso: clique em *Mais informações* e depois em *Executar assim mesmo*.
-Para usar o app, você ainda precisa de um agente instalado (`claude` ou `agy`) e da
-[skill `ldd`](#instalar-a-skill-no-agente). Depois de abrir, escolha a pasta dos cursos em
-*Configurações*.
+O instalador sai em `apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`.
 
 ## Como rodar
 

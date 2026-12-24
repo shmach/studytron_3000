@@ -29,6 +29,9 @@
     "resources": {
       "../../local-server/dist/local-server/": "local-server/"
     },
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"

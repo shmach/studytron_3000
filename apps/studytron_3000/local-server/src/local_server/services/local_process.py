@@ -1,6 +1,7 @@
 import asyncio
 import subprocess
 
+from local_server.services.agent_env import agent_env
 from local_server.services.agent_locator import find_executable
 from local_server.services.agents import AGENTS, AgentId
 
@@ -77,6 +78,7 @@ class LocalProcess:
                 subprocess.run,
                 command,
                 cwd=cwd,
+                env=agent_env(),
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
                 timeout=CLI_TIMEOUT_SECONDS,

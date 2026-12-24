@@ -4,6 +4,7 @@ import subprocess
 
 from pydantic import BaseModel
 
+from local_server.services.agent_env import agent_env
 from local_server.services.agent_locator import find_executable
 from local_server.services.agents import AGENTS, AgentId
 
@@ -42,6 +43,7 @@ def check_agent(agent_id: AgentId) -> AgentCheck:
             [executable, "--version"],
             # A non-zero exit is handled below as an answer, not raised.
             stdin=subprocess.DEVNULL,
+            env=agent_env(),
             check=False,
             capture_output=True,
             text=True,

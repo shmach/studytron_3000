@@ -66,7 +66,7 @@ studytron_3000/
     specs/004-feedback-de-jobs/  plano da Feature 7, feedback de jobs e decisões pendentes (encerrada; teste manual e concorrência passaram para a revisão final)
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
-    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows funcionando, falta o teste em máquina limpa e o CI)
+    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows e workflow de release prontos, faltam a primeira release e o teste em máquina limpa)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
@@ -599,6 +599,21 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 servidor numa porta livre em `127.0.0.1`, espera o `GET /health`, informa a URL ao client e
 encerra o servidor ao fechar. O vault, a skill e o agente ficam fora do instalador.
 
+#### Publicar uma versão
+
+O workflow `.github/workflows/release.yml` faz o mesmo build no GitHub Actions (só Windows, por
+enquanto):
+
+1. Atualize `version` em `apps/studytron_3000/desktop/src-tauri/tauri.conf.json`, que é a versão
+   do instalador, e faça o commit. Mantenha `Cargo.toml` e `package.json` do desktop iguais.
+2. Crie e envie a tag com a mesma versão: `git tag v0.1.0 && git push origin v0.1.0`. Se a tag e
+   a versão forem diferentes, o workflow falha antes do build.
+3. A release é criada como **rascunho**. Baixe o instalador, teste e publique pela página de
+   Releases.
+
+A execução manual (`workflow_dispatch`) não cria release: o instalador fica nos artefatos da
+execução. O botão só aparece quando o workflow está na `master`.
+
 ## 9. Estado atual e roadmap
 
 ### Concluído
@@ -794,8 +809,8 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
 - [ ] **Atualização em tempo real:** `watchfiles` observando o vault + SSE do
       FastAPI, para o frontend refletir o que a skill gera sem F5. Hoje o app
       depende de `staleTime` (30 s), refetch no foco e do polling dos jobs.
-- [ ] **Empacotamento desktop (Tauri)** (Feature 9): instalador do Windows pronto; faltam o
-      teste em máquina limpa, o CI e os outros sistemas.
+- [ ] **Empacotamento desktop (Tauri)** (Feature 9): instalador do Windows e workflow de
+      release prontos; faltam a primeira release, o teste em máquina limpa e os outros sistemas.
 - [ ] **Publicar `course-parser` no PyPI** como pacote independente.
 
 ### Decisões adiadas (não descartadas)

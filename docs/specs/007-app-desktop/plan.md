@@ -1,7 +1,7 @@
 # Plan: Feature 9 — App desktop com Tauri
 
 > **Status: em andamento.** Passos 1 a 5 e 7 concluídos; no Passo 6 falta o teste em máquina
-> limpa. Plano escrito em 2026-11-21. Especificação de origem:
+> limpa; no Passo 8 o workflow existe só para Windows e falta a primeira release. Plano escrito em 2026-11-21. Especificação de origem:
 > [`docs/SPEC.md`](../../SPEC.md), seção 9 (a entrada da Feature 9 entra no último passo).
 > Segue o formato de [`006-configuracoes`](../006-configuracoes/plan.md).
 
@@ -139,6 +139,20 @@ executável do servidor, o build do client e o instalador, nessa ordem. Atualiza
 GitHub Actions com uma máquina por sistema (Windows, macOS, Linux), publicando os
 instaladores numa *release*. Avaliar assinatura de código depois que o fluxo básico estiver
 estável.
+
+**Situação:** `.github/workflows/release.yml` gera só o instalador do Windows. Como publicar:
+[`docs/SPEC.md`](../../SPEC.md), "Publicar uma versão". Antes de incluir os outros sistemas:
+
+- **Release única:** criar a release num job anterior e passar o `releaseId` aos demais. Jobs em
+  paralelo podem criar [rascunhos duplicados](https://github.com/tauri-apps/tauri-action/issues/914).
+- **Linux:** começar com `--bundles deb`. O AppImage
+  [altera os binários embutidos](https://github.com/tauri-apps/tauri/issues/11898) e pode quebrar
+  o `local-server`. O `LD_LIBRARY_PATH` que o PyInstaller altera já é restaurado para os agentes
+  (`services/agent_env.py`), mas falta testar num Linux real.
+- **macOS:** a assinatura ad-hoc já está no `tauri.conf.json`, mas não substitui a notarização:
+  explicar no README como liberar o app. `macos-latest` só gera para Apple Silicon. Conferir se
+  o `local-server` abre dentro do `.app`, porque o Tauri
+  [não preserva links simbólicos](https://github.com/tauri-apps/tauri/issues/13219).
 
 **Verificação:** uma tag gera uma release com os instaladores anexados.
 
