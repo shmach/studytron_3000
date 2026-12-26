@@ -120,6 +120,13 @@ Manual installation:
 | `apps/studytron_3000/client/` | React app |
 | `docs/` | technical specification (`docs/SPEC.md`) and feature plans, in Portuguese |
 
+## Roadmap / Next goals
+
+1. Choose the AI provider directly in the main screen input.
+2. Support more providers (e.g. ChatGPT).
+3. Improve the UI of the Lesson and Exercises screens, including an option to change the font size.
+4. Publish a new release with the changes above.
+
 ## Contributing
 
 Read [`docs/SPEC.md`](docs/SPEC.md) and [`CLAUDE.md`](CLAUDE.md) before changing the code (both

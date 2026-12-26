@@ -664,6 +664,16 @@ execução. O botão só aparece quando o workflow está na `master`.
 | 2 — `local-server` | FastAPI importando o parser; listar cursos, currículo, aula e exercício; config do vault via `.env` | API em `localhost`, testável pelo Swagger UI |
 | 3 — Esqueleto do frontend | Vite + React + TS + Tailwind + shadcn; tipos gerados do OpenAPI; TanStack Query; roteamento lista → curso | App mostrando dados da API ponta a ponta |
 
+### Roadmap / Próximos objetivos
+
+Nesta ordem:
+
+1. Adicionar a configuração de provedor de IA direto no input da tela principal.
+2. Adicionar mais provedores (ex.: ChatGPT).
+3. Melhorar a UI das telas de Aulas e Exercícios, com a possibilidade de alterar o tamanho da
+   fonte.
+4. Gerar uma nova release com as modificações acima.
+
 ### Etapas futuras de desenvolvimento
 
 Cada etapa entrega um incremento demonstrável. Escopo mínimo primeiro; extras

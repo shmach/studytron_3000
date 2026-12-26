@@ -120,6 +120,14 @@ Instalação manual:
 | `apps/studytron_3000/client/` | app React |
 | `docs/` | especificação técnica (`docs/SPEC.md`) e planos de features |
 
+## Roadmap / Próximos objetivos
+
+1. Adicionar a configuração de provedor de IA direto no input da tela principal.
+2. Adicionar mais provedores (ex.: ChatGPT).
+3. Melhorar a UI das telas de Aulas e Exercícios, com a possibilidade de alterar o tamanho da
+   fonte.
+4. Gerar uma nova release com as modificações acima.
+
 ## Contribuindo
 
 Leia [`docs/SPEC.md`](docs/SPEC.md) e o [`CLAUDE.md`](CLAUDE.md) antes de mexer no código.
