@@ -88,6 +88,7 @@ class Agent:
     parse_result: Callable[[str], str]
 
 
+# The order matters: the first-run detection picks the first installed agent of this registry.
 AGENTS: dict[AgentId, Agent] = {
     "claude": Agent(
         id="claude",

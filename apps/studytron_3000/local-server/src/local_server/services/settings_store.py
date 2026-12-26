@@ -20,10 +20,13 @@ from local_server.utils.atomic_write import read_text_exact, write_text_atomic
 logger = logging.getLogger(__name__)
 
 MAX_RECENT_VAULT_PATHS = 5
+# Used while no agent was chosen, neither by the student nor by the first-run detection.
+FALLBACK_AGENT: AgentId = "claude"
 
 
 class Settings(BaseModel):
-    agent: AgentId = "claude"
+    # `None` means "not chosen yet": the first-run detection may still fill it in.
+    agent: AgentId | None = None
     # `None` means "not chosen in the app yet": the `VAULT_PATH` environment variable decides.
     vault_path: str | None = None
     recent_vault_paths: list[str] = Field(default_factory=list)
@@ -41,15 +44,35 @@ class SettingsStore:
         # from undoing each other (same reasoning as the curriculum write lock).
         self._lock = threading.Lock()
 
-    def get(self) -> Settings:
-        """Read the settings. A missing or broken file means the defaults, never a crash."""
+    def _read(self) -> Settings:
+        """Read the file, raising if it is broken. A missing file is just a first run."""
         try:
             return Settings.model_validate_json(read_text_exact(self.path))
         except FileNotFoundError:
             return Settings()
+
+    def get(self) -> Settings:
+        """Read the settings. A missing or broken file means the defaults, never a crash."""
+        try:
+            return self._read()
         except (ValidationError, ValueError, OSError) as exc:
             logger.warning("Ignoring unreadable settings file %s: %s", self.path, exc)
             return Settings()
+
+    def agent(self) -> AgentId:
+        """The agent in use: the one chosen, else the fallback."""
+        return self.get().agent or FALLBACK_AGENT
+
+    def needs_agent(self) -> bool:
+        """Whether no agent was chosen yet.
+
+        A broken file answers `False`: saving an agent would replace the whole file, losing
+        whatever the student could still recover from it.
+        """
+        try:
+            return self._read().agent is None
+        except (ValidationError, ValueError, OSError):
+            return False
 
     def vault_path(self) -> str | None:
         """The vault in use: the one chosen in the app, else the `VAULT_PATH` variable."""

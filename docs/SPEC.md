@@ -67,6 +67,7 @@ studytron_3000/
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
     specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows e workflow de release prontos, faltam a primeira release e o teste em máquina limpa)
+    specs/008-deteccao-de-agente/ plano da detecção automática do agente na primeira execução (concluído)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
@@ -256,7 +257,7 @@ arquivo por escrita atômica, com um `threading.Lock` no ciclo ler-alterar-grava
 
 | Campo | Padrão | Uso |
 | --- | --- | --- |
-| `agent` | `claude` | agente que gera curso, aula e exercícios (`claude` ou `antigravity`) |
+| `agent` | `null` | agente que gera curso, aula e exercícios (`claude` ou `antigravity`); `null` é "ainda não escolhido", e `settings_store.agent()` usa `claude` como reserva |
 | `vault_path` | `null` | raiz dos cursos escolhida no app |
 | `recent_vault_paths` | `[]` | até 5 pastas usadas, a mais recente primeiro |
 
@@ -281,6 +282,13 @@ nome, `install_hint` e `skill_install_hint`:
 | --- | --- | --- | --- |
 | `claude` (Claude Code) | `claude` | `{"result": "…", "is_error": false}` | `is_error: true` |
 | `antigravity` | `agy` (não `antigravity`) | `{"status": "SUCCESS", "response": "…"}` | `status: "ERROR"` com o motivo em `error`, código de saída 1 |
+
+**Detecção na primeira execução.** Ao iniciar, o `lifespan` de `app.py` chama
+`choose_initial_agent` (`services/agent_detection.py`). Se nenhum agente foi escolhido, ele
+grava o primeiro instalado, na ordem do registro `AGENTS` (Claude Code, depois Antigravity).
+Se não achar nenhum, não grava nada e tenta de novo no próximo início. Uma escolha já gravada
+é respeitada e um `settings.json` ilegível não é alterado. A busca só confirma que o
+executável existe; não verifica login nem a skill.
 
 `LocalProcess` resolve o executável com `resolve_executable` (`shutil.which`, que acha `.exe`
 e `.cmd` no Windows) e levanta `AgentNotInstalledError` se faltar. O agente é sempre um
@@ -394,7 +402,8 @@ CORS liberado para `http://localhost:3000` e `http://localhost:5173`, métodos
 `apps/studytron_3000/local-server/tests/` (`uv run pytest` na raiz): `test_status_route`,
 `test_lesson_job`, `test_exercise_job`, `test_jobs_list`, `test_pending_decisions`,
 `test_prompts`, `test_local_process` (inclui o timeout), `test_settings_store`,
-`test_settings_routes`, `test_agent_check`, `test_agent_selection`. Usam `TestClient`, um vault temporário
+`test_settings_routes`, `test_agent_check`, `test_agent_selection`,
+`test_agent_detection`. Usam `TestClient`, um vault temporário
 copiado das fixtures do `course-parser` e uma CLI simulada (`fake_cli` no
 `conftest.py`): nenhum teste chama o agente de verdade, e nenhum toca o vault do `.env`
 nem as configurações reais. Duas fixtures automáticas garantem isso: `isolated_settings`

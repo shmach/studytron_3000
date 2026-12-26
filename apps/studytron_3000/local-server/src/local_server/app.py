@@ -6,6 +6,8 @@ talk to the hosted API later.
 """
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 
@@ -15,6 +17,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from local_server.routes import agents, courses, health, jobs, settings
+from local_server.services.agent_detection import choose_initial_agent
 
 DEV_ORIGINS = [
     "http://localhost:3000",
@@ -36,10 +39,19 @@ def get_allowed_origins() -> list[str]:
     return [*DEV_ORIGINS, *extras]
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Run once when the server starts, not on import: tests and the OpenAPI export import
+    this module too, and must not write to the student's settings."""
+    choose_initial_agent()
+    yield
+
+
 app = FastAPI(
     title="course-builder local server",
     version="0.1.0",
     description="Serves the course-builder vault (Markdown files) as structured JSON.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
