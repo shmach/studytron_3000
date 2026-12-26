@@ -121,6 +121,9 @@ export function AgentSettings() {
         </Button>
       </div>
 
+      <p className="text-muted-foreground text-sm">
+        {t('settings.agent.authHint')}
+      </p>
       <CheckResult agentId={agentId} />
 
       <div className="bg-muted/50 space-y-1 rounded-md border p-3 text-sm">

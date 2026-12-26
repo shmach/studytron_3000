@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Settings } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, ScrollRestoration } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useMatch } from 'react-router';
 
 import type { Job } from '@app/api/client';
 import { useJobsWatcher } from '@app/hooks/jobs/useJobsWatcher';
@@ -18,6 +18,8 @@ import { Toaster } from '@ui/components/ui/Sonner';
 
 export function AppLayout() {
   const { t } = useTranslation();
+  const lesson = useMatch('/courses/:slug/topics/:topicId');
+  const exercises = useMatch('/courses/:slug/topics/:topicId/exercises');
   const [pendingDecisions, setPendingDecisions] = useState<
     PendingDecisionItem[]
   >([]);
@@ -40,19 +42,36 @@ export function AppLayout() {
 
   return (
     <div className="min-h-svh bg-background flex flex-col justify-center">
-      <header className="gradient-line-bottom relative">
+      <header className="gradient-line-bottom sticky top-0 z-40 bg-background">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
           <Link to="/" className="flex items-center gap-2 font-semibold">
-            {/* Decorative: the brand name is rendered as text right beside it. */}
-            <img src={logoUrl} alt="" className="h-8 w-auto" />
-            <span className="hidden md:block font-brand text-lg tracking-wider">
-              Study
-              <span className="bg-linear-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
-                TRON
-              </span>{' '}
-              <span className="text-muted-foreground">3000</span>
-            </span>
+            <img src={logoUrl} alt="StudyTRON 3000" className="h-8 w-auto" />
+            {!lesson && !exercises && (
+              <span
+                aria-hidden="true"
+                className="hidden md:block font-brand text-sm tracking-wide"
+              >
+                Study
+                <span className="bg-linear-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
+                  TRON
+                </span>{' '}
+                <span className="text-muted-foreground">3000</span>
+              </span>
+            )}
           </Link>
+          {lesson?.params.slug && (
+            <Button asChild variant="ghost" size="sm">
+              <Link
+                to={`/courses/${encodeURIComponent(lesson.params.slug)}`}
+                aria-label={t('lesson.backToCourse')}
+              >
+                <ArrowLeft />
+                <span className="hidden sm:inline">
+                  {t('lesson.backToCourse')}
+                </span>
+              </Link>
+            </Button>
+          )}
           <div className="ml-auto flex items-center gap-1">
             <LanguageSelector />
             <ThemeSelector />
@@ -72,7 +91,7 @@ export function AppLayout() {
       <main className="mx-auto flex w-full max-w-5xl grow flex-col px-4 pt-8 pb-20">
         <Outlet />
       </main>
-      <AppFooter />
+      {!lesson && !exercises && <AppFooter />}
       <ScrollRestoration />
       <Toaster />
       <PendingStatusDialog

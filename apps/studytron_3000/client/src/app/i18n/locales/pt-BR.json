@@ -43,6 +43,7 @@
       "title": "Agente de código",
       "description": "O agente que gera cursos, aulas e exercícios.",
       "choose": "Escolher o agente de código",
+      "authHint": "Para gerar conteúdo, faça login na CLI do agente selecionado pelo terminal. O teste verifica apenas se a CLI está instalada e responde, sem confirmar o login.",
       "test": "Testar agente",
       "testing": "Testando o agente…",
       "found": "Agente encontrado.",
@@ -221,6 +222,7 @@
         "lesson_generation": "A aula {{topic}} está pronta",
         "exercise_generation": "Os exercícios {{topic}} estão prontos"
       },
+      "authHint": "Se o agente falhou, verifique no terminal se você está conectado à CLI do agente selecionado.",
       "failed": {
         "course_creation": "Não foi possível criar o curso",
         "lesson_generation": "Não foi possível gerar a aula {{topic}}",

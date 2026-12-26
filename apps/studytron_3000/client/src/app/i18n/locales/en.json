@@ -43,6 +43,7 @@
       "title": "Coding agent",
       "description": "The agent that generates courses, lessons and exercises.",
       "choose": "Choose the coding agent",
+      "authHint": "To generate content, sign in to the selected agent's CLI in your terminal. The test only checks that the CLI is installed and responds. It does not verify your sign-in status.",
       "test": "Test agent",
       "testing": "Testing the agent…",
       "found": "Agent found.",
@@ -221,6 +222,7 @@
         "lesson_generation": "Lesson {{topic}} is ready",
         "exercise_generation": "Exercises {{topic}} are ready"
       },
+      "authHint": "If the agent failed, check your terminal to make sure you're signed in to the selected agent's CLI.",
       "failed": {
         "course_creation": "Could not create the course",
         "lesson_generation": "Could not generate lesson {{topic}}",

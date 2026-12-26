@@ -81,7 +81,9 @@ export function useJobsWatcher({ onPendingDecisions }: JobsWatcherOptions) {
 
       if (job.status === 'error') {
         toast.error(t(`jobs.toast.failed.${job.kind}` as const, { topic }), {
-          description: job.error ?? (context || undefined),
+          description: [job.error ?? context, t('jobs.toast.authHint')]
+            .filter(Boolean)
+            .join(' '),
         });
         continue;
       }
