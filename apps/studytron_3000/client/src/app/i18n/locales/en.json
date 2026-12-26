@@ -43,6 +43,7 @@
       "title": "Coding agent",
       "description": "The agent that generates courses, lessons and exercises.",
       "choose": "Choose the coding agent",
+      "authHint": "To generate content, sign in to the selected agent's CLI in your terminal. The test only checks that the CLI is installed and responds. It does not verify your sign-in status.",
       "test": "Test agent",
       "testing": "Testing the agent…",
       "found": "Agent found.",
@@ -81,6 +82,19 @@
     "createAbout": "Create course about: {{topic}}",
     "cardSummary_one": "{{completed}}/{{total}} topics completed · {{count}} lesson generated",
     "cardSummary_other": "{{completed}}/{{total}} topics completed · {{count}} lessons generated",
+    "open": "Open course",
+    "details": "Course details",
+    "detailsNamed": "Course details: {{course}}",
+    "count_one": "{{count}} course",
+    "count_other": "{{count}} courses",
+    "filter": {
+      "label": "Filter courses: {{filter}}",
+      "all": "All",
+      "completed": "Completed",
+      "in_progress": "In progress",
+      "empty": "No courses match this filter.",
+      "showAll": "Show all courses"
+    },
     "topicsCompleted": "{{completed}}/{{total}} topics",
     "stats": {
       "modules": "Modules",
@@ -221,6 +235,7 @@
         "lesson_generation": "Lesson {{topic}} is ready",
         "exercise_generation": "Exercises {{topic}} are ready"
       },
+      "authHint": "If the agent failed, check your terminal to make sure you're signed in to the selected agent's CLI.",
       "failed": {
         "course_creation": "Could not create the course",
         "lesson_generation": "Could not generate lesson {{topic}}",

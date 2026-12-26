@@ -31,7 +31,7 @@ class SettingsUpdate(BaseModel):
 def _current() -> SettingsResponse:
     settings = settings_store.get()
     return SettingsResponse(
-        agent=settings.agent,
+        agent=settings_store.agent(),
         vault_path=settings_store.vault_path(),
         recent_vault_paths=settings.recent_vault_paths,
     )

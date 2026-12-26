@@ -1,10 +1,4 @@
-import {
-  ArrowLeft,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Circle,
-} from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Circle } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -79,15 +73,6 @@ function LessonView({ slug, bundle, topic, neighbors }: LessonViewProps) {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <nav>
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to={`/courses/${encodeURIComponent(slug)}`}>
-            <ArrowLeft />
-            {t('lesson.backToCourse')}
-          </Link>
-        </Button>
-      </nav>
-
       <header className="space-y-3">
         <p className="text-muted-foreground text-sm">
           {bundle.course.course} ·{' '}

@@ -19,7 +19,7 @@ import {
 import { Skeleton } from '@ui/components/ui/Skeleton';
 import { useCourse } from '@app/hooks/courses/useCourse';
 import { computeProgress } from '@app/lib/progress';
-import { ProgressBar } from '@ui/pages/CoursesPage';
+import { ProgressBar } from '@ui/components/ProgressBar';
 import { Trail } from '@ui/components/trail/Trail';
 import { dateFormatter } from '@app/lib/dateFormatter';
 

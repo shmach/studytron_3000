@@ -68,7 +68,7 @@ def _installed_agent_or_422() -> AgentId:
     Checked before the job exists: a job for a missing agent could only fail a moment later,
     and the student would have to find that out in the job list instead of in the answer.
     """
-    agent_id = settings_store.get().agent
+    agent_id = settings_store.agent()
     try:
         resolve_executable(agent_id)
     except AgentNotInstalledError as exc:

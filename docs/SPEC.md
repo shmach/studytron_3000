@@ -54,7 +54,7 @@ A skill e o servidor nunca assumem "é arquivo": passam por um adapter
 
 ```
 studytron_3000/
-  skills/ldd/                      Skill ldd (SKILL.md, references/, assets/)
+  skills/ldd/                      Skill ldd (SKILL.md, workflows/, references/, assets/, scripts/)
   packages/course-parser/        Python: Markdown -> Pydantic (src/course_parser, tests/)
   apps/studytron_3000/local-server/             Python: FastAPI (src/local_server, main.py)
   apps/studytron_3000/client/                     React + Vite + TS (Node, fora do workspace uv)
@@ -66,6 +66,9 @@ studytron_3000/
     specs/004-feedback-de-jobs/  plano da Feature 7, feedback de jobs e decisões pendentes (encerrada; teste manual e concorrência passaram para a revisão final)
     specs/005-revisao-final/     plano da revisão final das Features 6 e 7: teste manual com a CLI real e testes de concorrência (a fazer; não é feature)
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
+    specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows e workflow de release prontos, faltam a primeira release e o teste em máquina limpa)
+    specs/008-deteccao-de-agente/ plano da detecção automática do agente na primeira execução (concluído)
+    specs/009-lista-de-cursos/   plano da página inicial em lista, com busca fixa e filtro (concluído)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
@@ -116,6 +119,7 @@ Corpo:
   | `perceived_difficulty` | vazio \| `easy` \| `ok` \| `hard` |
   | `weak_points` | lista de strings curtas |
   | `last_reviewed` | data ISO ou vazio |
+  | `guidance` | opcional: `guided` \| `scaffolded` \| `independent`; definido ao gerar a aula |
 
 - Subtópicos: `- [ ] **N.M.K <nome>** — <2–3 linhas de escopo>` (`[x]` quando
   concluído). Linhas seguintes não vazias continuam a descrição.
@@ -137,9 +141,11 @@ edições manuais do Obsidian).
 ### Aulas — `lessons/<topic-id>-<slug>.md`
 
 Front matter: `course`, `topic`, `title`, `generated`, `covers` (lista de ids de
-subtópicos). Corpo livre em Markdown: seção opcional "Quick review" (reforço de
-`weak_points`), "Where we are", uma seção por subtópico, "Key takeaways",
-"What's next". Sem perguntas de follow-up dentro do arquivo.
+subtópicos) e, em cursos `project`/`mini`, `guidance` (`guided|scaffolded|independent`).
+Corpo em Markdown: seção opcional "Quick review" (reforço de `weak_points`), "Where we
+are", uma seção por subtópico, "Key takeaways", "What's next"; cursos `project`/`mini`
+acrescentam "In your project", "Project steps" e "Build checkpoint". Estrutura completa
+em `skills/ldd/references/lesson-format.md`. Sem perguntas de follow-up dentro do arquivo.
 
 ### Exercícios — `exercises/<topic-id>-<slug>.md`
 
@@ -177,13 +183,13 @@ planejado — daí a escolha de Python). **Somente leitura**, exceto
 
 | Modelo | Campos |
 | --- | --- |
-| `TopicMeta` | `id`, `status: TopicStatus` (default `pending`), `perceived_difficulty \| None`, `weak_points=[]`, `last_reviewed \| None` |
+| `TopicMeta` | `id`, `status: TopicStatus` (default `pending`), `perceived_difficulty \| None`, `weak_points=[]`, `last_reviewed \| None`, `guidance: GuidanceLevel \| None` |
 | `TopicStatus` | alias de `Literal['pending', 'in_progress', 'completed', 'review']`; fonte única dos valores válidos, usada pelo modelo, pelo escritor e pela API |
 | `Subtopic` | `id`, `title`, `description`, `completed=False` |
 | `Topic` | `meta: TopicMeta`, `title`, `subtopics` |
 | `Module` | `title`, `description`, `topics` |
 | `Course` | `course`, `slug`, `created`, `depth`, `level`, `goal`, `language`, `overview`, `modules` |
-| `Lesson` | `course`, `topic`, `title`, `generated`, `covers`, `content` |
+| `Lesson` | `course`, `topic`, `title`, `generated`, `covers`, `guidance \| None`, `content` |
 | `ExerciseSet` | `course`, `topic`, `generated`, `difficulty_target`, `content` |
 | `Attempt` | `course`, `topic`, `attempt`, `date`, `score`, `result`, `weak_points`, `content` |
 | `CourseBundle` | `course`, `lessons`, `exercise_sets`, `attempts` |
@@ -252,7 +258,7 @@ arquivo por escrita atômica, com um `threading.Lock` no ciclo ler-alterar-grava
 
 | Campo | Padrão | Uso |
 | --- | --- | --- |
-| `agent` | `claude` | agente que gera curso, aula e exercícios (`claude` ou `antigravity`) |
+| `agent` | `null` | agente que gera curso, aula e exercícios (`claude` ou `antigravity`); `null` é "ainda não escolhido", e `settings_store.agent()` usa `claude` como reserva |
 | `vault_path` | `null` | raiz dos cursos escolhida no app |
 | `recent_vault_paths` | `[]` | até 5 pastas usadas, a mais recente primeiro |
 
@@ -277,6 +283,13 @@ nome, `install_hint` e `skill_install_hint`:
 | --- | --- | --- | --- |
 | `claude` (Claude Code) | `claude` | `{"result": "…", "is_error": false}` | `is_error: true` |
 | `antigravity` | `agy` (não `antigravity`) | `{"status": "SUCCESS", "response": "…"}` | `status: "ERROR"` com o motivo em `error`, código de saída 1 |
+
+**Detecção na primeira execução.** Ao iniciar, o `lifespan` de `app.py` chama
+`choose_initial_agent` (`services/agent_detection.py`). Se nenhum agente foi escolhido, ele
+grava o primeiro instalado, na ordem do registro `AGENTS` (Claude Code, depois Antigravity).
+Se não achar nenhum, não grava nada e tenta de novo no próximo início. Uma escolha já gravada
+é respeitada e um `settings.json` ilegível não é alterado. A busca só confirma que o
+executável existe; não verifica login nem a skill.
 
 `LocalProcess` resolve o executável com `resolve_executable` (`shutil.which`, que acha `.exe`
 e `.cmd` no Windows) e levanta `AgentNotInstalledError` se faltar. O agente é sempre um
@@ -390,7 +403,8 @@ CORS liberado para `http://localhost:3000` e `http://localhost:5173`, métodos
 `apps/studytron_3000/local-server/tests/` (`uv run pytest` na raiz): `test_status_route`,
 `test_lesson_job`, `test_exercise_job`, `test_jobs_list`, `test_pending_decisions`,
 `test_prompts`, `test_local_process` (inclui o timeout), `test_settings_store`,
-`test_settings_routes`, `test_agent_check`, `test_agent_selection`. Usam `TestClient`, um vault temporário
+`test_settings_routes`, `test_agent_check`, `test_agent_selection`,
+`test_agent_detection`. Usam `TestClient`, um vault temporário
 copiado das fixtures do `course-parser` e uma CLI simulada (`fake_cli` no
 `conftest.py`): nenhum teste chama o agente de verdade, e nenhum toca o vault do `.env`
 nem as configurações reais. Duas fixtures automáticas garantem isso: `isolated_settings`
@@ -430,7 +444,8 @@ src/
     components/  AppLayout, LanguageSelector, ThemeSelector, CourseQuestionnaireDialog,
                  DeleteCourseDialog, ErrorState, StatusBadge, StatusSelect, Markdown,
                  NotGeneratedCard, GenerateButton, GenerationProgress, BodySkeleton,
-                 JobsPanel, PendingStatusDialog,
+                 JobsPanel, PendingStatusDialog, CourseListItem, CourseListToolbar, CourseCard,
+                 ProgressBar,
                  AgentSettings, VaultSettings, ThemeSettings, LanguageSettings, AboutSettings,
                  trail/ (Trail, ModuleSection, TopicCard)
     components/ui/  primitivas shadcn (AlertDialog, Dialog, DropdownMenu, Input, Textarea,
@@ -448,7 +463,7 @@ src/
 
 | Path | Componente | Conteúdo |
 | --- | --- | --- |
-| `/` | `CoursesPage` | busca (debounce, sem acentos), painel de jobs em andamento, lista de cursos, estado vazio com criação via questionário |
+| `/` | `CoursesPage` | busca (debounce, sem acentos) em posição fixa, painel de jobs em andamento, total de cursos exibidos, filtro por situação (todos, concluídos, em andamento = todo curso não concluído) e lista com rolagem própria; cada linha abre o curso e tem um botão que mostra o card de detalhes num dialog. Busca sem resultado oferece criar o curso via questionário |
 | `/courses/:slug` | `CoursePage` | metadados, progresso, visão geral, trilha do currículo (módulos → tópicos coloridos por status, com indicadores de aula e exercícios), exclusão |
 | `/courses/:slug/topics/:topicId` | `LessonPage` | aula em Markdown, detalhes do tópico, seletor de status, anterior/próximo, botão para gerar a aula e, quando só ela existe, os exercícios (carregada com `lazy`) |
 | `/courses/:slug/topics/:topicId/exercises` | `ExercisesPage` | exercícios em Markdown (somente leitura), botão para gerá-los (inativo sem aula) (carregada com `lazy`) |
@@ -571,7 +586,7 @@ hook de commit roda `prettier --write` e devolve o formato do projeto.
 ## 8. Como rodar
 
 Tudo junto (bash): `./run.sh` — sobe `fastapi dev apps/studytron_3000/local-server/main.py` em
-`:8000` e `npm run dev` do client (exige `apps/studytron_3000/client/node_modules`).
+`:8001` e `npm run dev` do client (exige `apps/studytron_3000/client/node_modules`).
 
 A pasta dos cursos e o agente também podem ser escolhidos na tela de configurações
 (`/settings`); `VAULT_PATH` vira só o valor de reserva.
@@ -587,13 +602,46 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 > `vite.config.ts` fixa a porta do dev server em **3000**; `run.sh` e os READMEs
 > ainda citam 5173. O CORS aceita as duas.
 
+### App desktop
+
+`./scripts/build-desktop.sh --bundles nsis` gera o instalador do Windows em
+`apps/studytron_3000/desktop/src-tauri/target/release/bundle/nsis`. A ordem é: executável do
+`local-server` (PyInstaller `--onedir`), build do client e bundle do Tauri. O core Rust inicia o
+servidor numa porta livre em `127.0.0.1`, espera o `GET /health`, informa a URL ao client e
+encerra o servidor ao fechar. O vault, a skill e o agente ficam fora do instalador.
+
+A janela abre maximizada, já com o servidor no ar (`tauri.conf.json`); restaurada, tem 1280×800,
+e o mínimo é 800×600.
+
+#### Ícones
+
+Os desenhos ficam em `apps/studytron_3000/desktop/icon-source`: `icon.svg` (a logo completa) e
+`icon-small.svg` (simplificado, para 16 a 48 px e para o favicon do client). Não edite
+`src-tauri/icons` nem `client/public/favicon.svg` à mão: mude o SVG e rode
+`uv run scripts/build_icons.py` na raiz.
+
+#### Publicar uma versão
+
+O workflow `.github/workflows/release.yml` faz o mesmo build no GitHub Actions (só Windows, por
+enquanto):
+
+1. Atualize `version` em `apps/studytron_3000/desktop/src-tauri/tauri.conf.json`, que é a versão
+   do instalador, e faça o commit. Mantenha `Cargo.toml` e `package.json` do desktop iguais.
+2. Crie e envie a tag com a mesma versão: `git tag v0.1.0 && git push origin v0.1.0`. Se a tag e
+   a versão forem diferentes, o workflow falha antes do build.
+3. A release é criada como **rascunho**. Baixe o instalador, teste e publique pela página de
+   Releases.
+
+A execução manual (`workflow_dispatch`) não cria release: o instalador fica nos artefatos da
+execução. O botão só aparece quando o workflow está na `master`.
+
 ## 9. Estado atual e roadmap
 
 ### Concluído
 
 | Item | Observação |
 | --- | --- |
-| Skill `ldd` | 5 workflows, formatos em `skills/ldd/references/`; validada com cursos reais |
+| Skill `ldd` | 8 workflows em `skills/ldd/workflows/`, formatos em `skills/ldd/references/`, validador em `skills/ldd/scripts/validate.py` |
 | `course-parser` | modelos, parsers, loader do vault, CLI, testes com fixtures reais |
 | `local-server` | leitura de cursos/aulas/exercícios, exclusão, criação de curso e geração de aula e exercícios por job, mudança de status, listagem de jobs, CORS, export OpenAPI; testes com CLI simulada |
 | Frontend base | Vite + Tailwind + shadcn, tipos gerados, TanStack Query, roteamento |
@@ -615,6 +663,16 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 | 1 — `course-parser` | Setup com `uv`/`ruff`/`pytest`; models; parser de currículo, aulas e exercícios/tentativas; testes sobre o curso real | Vault real convertido em JSON estruturado via CLI |
 | 2 — `local-server` | FastAPI importando o parser; listar cursos, currículo, aula e exercício; config do vault via `.env` | API em `localhost`, testável pelo Swagger UI |
 | 3 — Esqueleto do frontend | Vite + React + TS + Tailwind + shadcn; tipos gerados do OpenAPI; TanStack Query; roteamento lista → curso | App mostrando dados da API ponta a ponta |
+
+### Roadmap / Próximos objetivos
+
+Nesta ordem:
+
+1. Adicionar a configuração de provedor de IA direto no input da tela principal.
+2. Adicionar mais provedores (ex.: ChatGPT).
+3. Melhorar a UI das telas de Aulas e Exercícios, com a possibilidade de alterar o tamanho da
+   fonte.
+4. Gerar uma nova release com as modificações acima.
 
 ### Etapas futuras de desenvolvimento
 
@@ -755,7 +813,7 @@ Plano e passos em `docs/specs/006-configuracoes/plan.md`.
 - [x] **Tela `/settings`:** agente (dropdown, teste e instruções de instalação da skill),
       pasta dos cursos (campo, recentes, trava com job ativo), tema (três botões), idioma e
       link do repositório.
-- [x] `README.md` na raiz do repositório.
+- [x] `README.md` (inglês) e `README.pt-BR.md` na raiz do repositório.
 - [ ] **Passo 11 — link das redes do autor:** fica para quando os endereços forem informados.
 - Fora do escopo: escolher o modelo dentro do agente (o `agy models` mostra que dá), instalar
   o agente ou a skill pelo app, outros agentes, configurações por curso, seletor nativo de
@@ -782,7 +840,8 @@ simultâneo mostram. Um bug achado aqui vira correção avulsa. Checklist e rote
 - [ ] **Atualização em tempo real:** `watchfiles` observando o vault + SSE do
       FastAPI, para o frontend refletir o que a skill gera sem F5. Hoje o app
       depende de `staleTime` (30 s), refetch no foco e do polling dos jobs.
-- [ ] **Empacotamento desktop (Tauri)**.
+- [ ] **Empacotamento desktop (Tauri)** (Feature 9): instalador do Windows e workflow de
+      release prontos; faltam a primeira release, o teste em máquina limpa e os outros sistemas.
 - [ ] **Publicar `course-parser` no PyPI** como pacote independente.
 
 ### Decisões adiadas (não descartadas)

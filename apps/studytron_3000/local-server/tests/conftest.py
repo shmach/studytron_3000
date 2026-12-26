@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from local_server.app import app
 from local_server.routes import courses, jobs
-from local_server.services import local_process
+from local_server.services import agent_locator
 from local_server.services.job_store import JobStore
 from local_server.services.settings_store import settings_store
 
@@ -33,7 +33,13 @@ def isolated_settings(tmp_path_factory, monkeypatch):
 def agents_installed(monkeypatch):
     """Pretend every agent CLI is on the `PATH`, so no test depends on this machine's install.
     A test of the "not installed" case replaces this with its own `which`."""
-    monkeypatch.setattr(local_process.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(agent_locator.shutil, "which", lambda name: f"/bin/{name}")
+
+
+@pytest.fixture(autouse=True)
+def no_known_install_dirs(monkeypatch):
+    """Keep tests independent from the agents installed on this machine."""
+    monkeypatch.setattr(agent_locator, "known_install_dirs", list)
 
 
 @pytest.fixture

@@ -20,8 +20,8 @@ cleanup() {
 trap cleanup EXIT
 
 init_backend() {
-  echo "local-server starting (http://localhost:8000/docs)..."
-  PYTHONUTF8=1 uv run fastapi dev apps/studytron_3000/local-server/main.py &
+  echo "local-server starting (http://localhost:8001/docs)..."
+  PYTHONUTF8=1 uv run fastapi dev apps/studytron_3000/local-server/main.py --port 8001 &
   BACKEND_PID=$!
 }
 
@@ -31,7 +31,7 @@ init_frontend() {
     exit 1
   fi
   echo "client app starting (http://localhost:5173)..."
-  (cd apps/studytron_3000/client && npm run dev) &
+  (cd apps/studytron_3000/client && VITE_API_BASE_URL=http://localhost:8001 npm run dev) &
   FRONTEND_PID=$!
 }
 

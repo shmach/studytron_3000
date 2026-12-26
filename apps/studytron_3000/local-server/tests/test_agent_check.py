@@ -1,7 +1,7 @@
 import subprocess
 
 import pytest
-from local_server.services import agent_check
+from local_server.services import agent_check, agent_locator
 
 
 def _completed(returncode=0, stdout="", stderr=""):
@@ -10,7 +10,7 @@ def _completed(returncode=0, stdout="", stderr=""):
 
 @pytest.fixture
 def installed(monkeypatch):
-    monkeypatch.setattr(agent_check.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(agent_locator.shutil, "which", lambda name: f"/bin/{name}")
 
 
 def _run_returns(monkeypatch, result):
@@ -50,7 +50,7 @@ class TestCheckRoute:
         assert calls[0][0] == ["/bin/agy", "--version"]
 
     def test_missing_agent_is_a_200_with_how_to_install(self, client, monkeypatch):
-        monkeypatch.setattr(agent_check.shutil, "which", lambda name: None)
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: None)
         calls = _run_returns(monkeypatch, _completed())
 
         response = client.post("/agents/antigravity/check")

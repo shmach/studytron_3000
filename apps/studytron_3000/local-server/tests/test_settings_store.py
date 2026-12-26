@@ -18,7 +18,8 @@ class TestDefaults:
     def test_missing_file_gives_the_defaults(self, store):
         settings = store.get()
 
-        assert settings.agent == "claude"
+        assert settings.agent is None
+        assert store.agent() == "claude"
         assert settings.vault_path is None
         assert settings.recent_vault_paths == []
 
@@ -26,13 +27,13 @@ class TestDefaults:
         store.path.parent.mkdir(parents=True)
         store.path.write_text("{not json", encoding="utf-8")
 
-        assert store.get().agent == "claude"
+        assert store.agent() == "claude"
 
     def test_unknown_agent_in_the_file_gives_the_defaults(self, store):
         store.path.parent.mkdir(parents=True)
         store.path.write_text(json.dumps({"agent": "emacs"}), encoding="utf-8")
 
-        assert store.get().agent == "claude"
+        assert store.agent() == "claude"
 
 
 class TestUpdate:
@@ -49,6 +50,12 @@ class TestUpdate:
         settings = store.get()
         assert settings.agent == "antigravity"
         assert settings.vault_path == "/other"
+
+    def test_choosing_only_the_vault_does_not_choose_an_agent(self, store):
+        store.update(vault_path="/vault")
+
+        assert store.get().agent is None
+        assert store.needs_agent()
 
     def test_recent_paths_put_the_latest_first_without_duplicates(self, store):
         for path in ["/a", "/b", "/a"]:

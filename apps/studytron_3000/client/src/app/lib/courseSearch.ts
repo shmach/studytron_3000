@@ -1,4 +1,12 @@
 import type { CourseBundle } from '@app/api/client';
+import { computeProgress } from '@app/lib/progress';
+
+export const COURSE_STATUS_FILTERS = [
+  'all',
+  'completed',
+  'in_progress',
+] as const;
+export type CourseStatusFilter = (typeof COURSE_STATUS_FILTERS)[number];
 
 function normalize(text: string): string {
   return text
@@ -22,4 +30,17 @@ export function filterCourses(
 
     return terms.every((term) => haystack.includes(term));
   });
+}
+
+/** "In progress" is every course not completed, including the ones not started. */
+export function filterCoursesByStatus(
+  bundles: CourseBundle[],
+  status: CourseStatusFilter,
+): CourseBundle[] {
+  if (status === 'all') return bundles;
+
+  return bundles.filter(
+    ({ course }) =>
+      computeProgress(course).isCompleted === (status === 'completed'),
+  );
 }

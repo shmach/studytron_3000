@@ -2,7 +2,7 @@ import json
 
 from conftest import SLUG
 from local_server.routes import courses
-from local_server.services import local_process
+from local_server.services import agent_locator
 
 ANTIGRAVITY_OK = json.dumps({"status": "SUCCESS", "response": "all done"})
 
@@ -70,7 +70,7 @@ class TestGenerationUsesTheChosenAgent:
 
 class TestMissingAgentIsRefusedBeforeAnyJob:
     def _uninstall(self, monkeypatch):
-        monkeypatch.setattr(local_process.shutil, "which", lambda name: None)
+        monkeypatch.setattr(agent_locator.shutil, "which", lambda name: None)
 
     def test_lesson(self, client, monkeypatch, fresh_job_store):
         self._uninstall(monkeypatch)

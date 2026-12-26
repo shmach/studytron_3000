@@ -35,7 +35,10 @@ In `type: project` and `type: mini` courses the Core and Challenge items are
 card format (goal, spec ref, acceptance criteria, constraints, where,
 stretch) and the hint ladder from `project-mode.md`. Warm-up items may be
 questions about the learner's own code. The topic's `checkpoint` should be
-reachable by completing the Core cards.
+reachable by completing the Core cards. After a `guided` lesson, Core cards
+are variations of what the lesson's steps built, not new technology. Every
+code block, command or file path in an exercise follows the placement labels
+in `teaching-principles.md` (the `Where` field names real files).
 
 ### Difficulty calibration
 
@@ -87,7 +90,8 @@ files_reviewed: []        # project/mini only: files the review was based on
 3. Update the topic's `topic-meta` block in `00-curriculum.md`:
    - `perceived_difficulty` from the overall result
    - merge new `weak_points` (keep them short and specific)
-   - `status: review` if result is `weak`, or `completed` if `good`
+   - `status: review` if the result is `weak`; if it is `good`, ask the
+     learner to confirm before setting `completed` (and ticking checkboxes)
 4. Update `concept-index.md` for the topic's concepts (see `concept-index.md`).
 5. In chat, give a one-paragraph summary: strongest area, weakest area, and
    what the reinforcement in the next lesson will cover. Encouraging but

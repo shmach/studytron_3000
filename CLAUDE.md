@@ -28,7 +28,8 @@ qualquer parte do sistema. Planos de features pontuais: `docs/specs/`.
 ## Convenções de código
 
 - Identificadores e comentários em **inglês**, sempre; documentação e conversa
-  em pt-BR.
+  em pt-BR. Exceção: o README da raiz tem duas versões, `README.md` (inglês, a principal) e
+  `README.pt-BR.md`. Mudou uma? Atualize a outra junto.
 - Todo texto de UI passa por `t()` / `<Trans>` (i18next). Ao adicionar uma
   string, crie a chave em `en.json` **e** `pt-BR.json` e rode
   `npm run check:i18n`. Valores enviados à API e conteúdo do vault não são
@@ -64,3 +65,6 @@ Mudou models Pydantic ou rotas? Regere os tipos TS (`npm run generate:types`).
 - Hook de pre-commit **não é versionado**; após clonar, uma vez:
   `uv tool install pre-commit && pre-commit install`.
 - Rodar tudo: `./run.sh`, ou ver "Como rodar" em `docs/SPEC.md`.
+- App desktop: `npm run tauri dev` em `apps/studytron_3000/desktop` (exige o
+  `local-server` já gerado com PyInstaller). Instalador: `./scripts/build-desktop.sh --bundles nsis`
+  na raiz (exige Rust). Mudou o servidor? O executável precisa ser regerado; o script já faz isso.
