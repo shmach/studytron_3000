@@ -64,73 +64,82 @@ export function CoursesPage() {
   );
 
   return (
-    <div className="min-h-full w-full space-y-6 flex flex-col gap-8 grow justify-center items-center">
-      <h1 className="sr-only">{t('courses.heading')}</h1>
-      {/* Gradient border: see .gradient-border in index.css. */}
-      <div className="gradient-border min-w-full bg-transparent dark:bg-input/30 shadow-sm py-2 px-4 rounded-lg flex justify-center items-center m-0">
-        <Search />
-        <div className="relative w-full">
-          <Input
-            aria-label={t('courses.heading')}
-            className="bg-transparent dark:bg-transparent border-none focus-visible:ring-0 shadow-none font-medium"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {/* ::placeholder can't use background-clip, so the gradient placeholder is an overlay. */}
-          {search === '' && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-3 flex items-center truncate bg-linear-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-base font-bold text-transparent"
-            >
-              {t('courses.heading')}
-            </span>
+    // The absolute child takes exactly the space left by the header and footer, so its content
+    // never makes the window scroll: the list scrolls inside it instead.
+    <div className="relative min-h-96 w-full grow">
+      <div className="absolute inset-0 mx-auto flex max-w-2xl flex-col gap-6 pt-[26svh]">
+        <h1 className="sr-only">{t('courses.heading')}</h1>
+        {/* Gradient border: see .gradient-border in index.css. */}
+        <div className="gradient-border w-full shrink-0 bg-transparent dark:bg-input/30 shadow-sm py-2 px-4 rounded-lg flex justify-center items-center">
+          <Search />
+          <div className="relative w-full">
+            <Input
+              aria-label={t('courses.heading')}
+              className="bg-transparent dark:bg-transparent border-none focus-visible:ring-0 shadow-none font-medium"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {/* ::placeholder can't use background-clip, so the gradient placeholder is an overlay. */}
+            {search === '' && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-3 flex items-center truncate bg-linear-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-base font-bold text-transparent"
+              >
+                {t('courses.heading')}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <JobsPanel />
+
+        <div className="flex min-h-0 w-full flex-col">
+          {isPending && <CourseListSkeleton />}
+          {isError && (
+            <ErrorState error={error} onRetry={() => void refetch()} />
+          )}
+
+          {!isPending &&
+            !isError &&
+            filteredCourses &&
+            filteredCourses.length === 0 && (
+              <Card className="flex flex-col items-center justify-center gap-4 w-full">
+                <CardHeader className="w-full flex flex-col gap-2 justify-center items-center">
+                  <CardTitle className="text-center">
+                    {t('courses.notFoundTitle')}
+                  </CardTitle>
+                  <CardDescription className="text-center">
+                    {t('courses.notFoundDescription')}
+                  </CardDescription>
+                </CardHeader>
+                <CourseQuestionnaireDialog
+                  topic={search}
+                  onSubmit={(formattedPrompt) =>
+                    void handleQuestionnaireSubmit(formattedPrompt)
+                  }
+                  open={isDialogOpen}
+                  setOpenDialog={setIsDialogOpen}
+                >
+                  <Button className="w-fit">
+                    {t('courses.createAbout', { topic: debouncedSearch })}
+                  </Button>
+                </CourseQuestionnaireDialog>
+              </Card>
+            )}
+
+          {filteredCourses && filteredCourses.length > 0 && (
+            // `max-h-72` cuts the sixth row in half, hinting that there is more to scroll.
+            // `relative` keeps the absolute `sr-only` texts of the rows inside the scroll area;
+            // without it they stretch the page and the window scrolls too.
+            <ul className="relative max-h-72 min-h-0 divide-y overflow-y-auto rounded-lg border">
+              {filteredCourses?.map((bundle) => (
+                <li key={bundle.course.slug}>
+                  <CourseListItem bundle={bundle} />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-      </div>
-
-      <JobsPanel />
-
-      <div className="w-full flex flex-col">
-        {isPending && <CourseListSkeleton />}
-        {isError && <ErrorState error={error} onRetry={() => void refetch()} />}
-
-        {!isPending &&
-          !isError &&
-          filteredCourses &&
-          filteredCourses.length === 0 && (
-            <Card className="flex flex-col items-center justify-center gap-4 w-full">
-              <CardHeader className="w-full flex flex-col gap-2 justify-center items-center">
-                <CardTitle className="text-center">
-                  {t('courses.notFoundTitle')}
-                </CardTitle>
-                <CardDescription className="text-center">
-                  {t('courses.notFoundDescription')}
-                </CardDescription>
-              </CardHeader>
-              <CourseQuestionnaireDialog
-                topic={search}
-                onSubmit={(formattedPrompt) =>
-                  void handleQuestionnaireSubmit(formattedPrompt)
-                }
-                open={isDialogOpen}
-                setOpenDialog={setIsDialogOpen}
-              >
-                <Button className="w-fit">
-                  {t('courses.createAbout', { topic: debouncedSearch })}
-                </Button>
-              </CourseQuestionnaireDialog>
-            </Card>
-          )}
-
-        {filteredCourses && filteredCourses.length > 0 && (
-          <ul className="divide-y overflow-hidden rounded-lg border">
-            {filteredCourses?.map((bundle) => (
-              <li key={bundle.course.slug}>
-                <CourseListItem bundle={bundle} />
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   );

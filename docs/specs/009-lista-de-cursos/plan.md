@@ -1,6 +1,6 @@
 # Plano: página inicial em lista
 
-> **Status: em andamento (Tarefa 1 implementada).** Escrito em 2026-12-26.
+> **Status: em andamento (Tarefas 1 e 2 implementadas).** Escrito em 2026-12-26.
 
 ## Contexto
 
@@ -25,10 +25,11 @@ e conferência visual (tema claro e escuro, janela larga e 800×600, tamanho do 
 
 ## Tarefa 2: busca em posição fixa e lista com rolagem própria
 
-- [ ] A página ocupa a altura livre entre header e rodapé, sem rolagem da janela.
-- [ ] Busca e lista em uma coluna central de até 672 px (`max-w-2xl`), com a busca a cerca de
-      12% da altura da janela abaixo do header. Hoje ela muda de lugar conforme os resultados.
-- [ ] Só a lista rola (`min-h-0 overflow-y-auto`); a busca e o painel de jobs ficam parados.
+- [x] A página ocupa a altura livre entre header e rodapé, sem rolagem da janela.
+- [x] Busca e lista em uma coluna central de até 672 px (`max-w-2xl`), com a busca a cerca de
+      26% da altura da janela abaixo do header. Hoje ela muda de lugar conforme os resultados.
+- [x] Só a lista rola (`min-h-0 overflow-y-auto`); a busca e o painel de jobs ficam parados. A lista
+      tem no máximo 288 px (`max-h-72`, cerca de 5 cursos e meio).
 
 ## Tarefa 3: contagem e filtro
 
