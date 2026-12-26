@@ -610,6 +610,9 @@ cd apps/studytron_3000/client && npm install && npm run dev                     
 servidor numa porta livre em `127.0.0.1`, espera o `GET /health`, informa a URL ao client e
 encerra o servidor ao fechar. O vault, a skill e o agente ficam fora do instalador.
 
+A janela abre maximizada, já com o servidor no ar (`tauri.conf.json`); restaurada, tem 1280×800,
+e o mínimo é 800×600.
+
 #### Ícones
 
 Os desenhos ficam em `apps/studytron_3000/desktop/icon-source`: `icon.svg` (a logo completa) e
