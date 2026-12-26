@@ -82,6 +82,9 @@
     "createAbout": "Criar curso sobre: {{topic}}",
     "cardSummary_one": "{{completed}}/{{total}} tópicos concluídos · {{count}} aula gerada",
     "cardSummary_other": "{{completed}}/{{total}} tópicos concluídos · {{count}} aulas geradas",
+    "open": "Abrir curso",
+    "details": "Detalhes do curso",
+    "detailsNamed": "Detalhes do curso: {{course}}",
     "topicsCompleted": "{{completed}}/{{total}} tópicos",
     "stats": {
       "modules": "Módulos",

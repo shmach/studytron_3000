@@ -82,6 +82,9 @@
     "createAbout": "Create course about: {{topic}}",
     "cardSummary_one": "{{completed}}/{{total}} topics completed · {{count}} lesson generated",
     "cardSummary_other": "{{completed}}/{{total}} topics completed · {{count}} lessons generated",
+    "open": "Open course",
+    "details": "Course details",
+    "detailsNamed": "Course details: {{course}}",
     "topicsCompleted": "{{completed}}/{{total}} topics",
     "stats": {
       "modules": "Modules",
