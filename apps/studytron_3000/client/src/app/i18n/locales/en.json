@@ -85,6 +85,16 @@
     "open": "Open course",
     "details": "Course details",
     "detailsNamed": "Course details: {{course}}",
+    "count_one": "{{count}} course",
+    "count_other": "{{count}} courses",
+    "filter": {
+      "label": "Filter courses: {{filter}}",
+      "all": "All",
+      "completed": "Completed",
+      "in_progress": "In progress",
+      "empty": "No courses match this filter.",
+      "showAll": "Show all courses"
+    },
     "topicsCompleted": "{{completed}}/{{total}} topics",
     "stats": {
       "modules": "Modules",

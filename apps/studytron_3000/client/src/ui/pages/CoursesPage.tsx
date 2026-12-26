@@ -18,8 +18,13 @@ import { useCourseJob } from '@app/hooks/jobs/useCourseJob';
 import { courseKeys } from '@app/api/queries';
 import { Input } from '@ui/components/ui/Input';
 import { useDebounce } from '@app/hooks/useDebounce';
-import { filterCourses } from '@app/lib/courseSearch';
+import {
+  filterCourses,
+  filterCoursesByStatus,
+  type CourseStatusFilter,
+} from '@app/lib/courseSearch';
 import { CourseListItem } from '@ui/components/CourseListItem';
+import { CourseListToolbar } from '@ui/components/CourseListToolbar';
 import { JobsPanel } from '@ui/components/JobsPanel';
 import { CourseQuestionnaireDialog } from '@ui/components/CourseQuestionnaireDialog';
 
@@ -32,6 +37,7 @@ export function CoursesPage() {
 
   const [search, setSearch] = useState<string>('');
   const debouncedSearch = useDebounce(search);
+  const [status, setStatus] = useState<CourseStatusFilter>('all');
   const [jobId, setJobId] = useState<string | null>(null);
   const { data: job } = useCourseJob(jobId);
 
@@ -58,9 +64,13 @@ export function CoursesPage() {
     }
   }
 
-  const filteredCourses = useMemo(
+  const foundCourses = useMemo(
     () => filterCourses(data ?? [], debouncedSearch),
     [data, debouncedSearch],
+  );
+  const visibleCourses = useMemo(
+    () => filterCoursesByStatus(foundCourses, status),
+    [foundCourses, status],
   );
 
   return (
@@ -99,40 +109,62 @@ export function CoursesPage() {
             <ErrorState error={error} onRetry={() => void refetch()} />
           )}
 
-          {!isPending &&
-            !isError &&
-            filteredCourses &&
-            filteredCourses.length === 0 && (
-              <Card className="flex flex-col items-center justify-center gap-4 w-full">
-                <CardHeader className="w-full flex flex-col gap-2 justify-center items-center">
-                  <CardTitle className="text-center">
-                    {t('courses.notFoundTitle')}
-                  </CardTitle>
-                  <CardDescription className="text-center">
-                    {t('courses.notFoundDescription')}
-                  </CardDescription>
-                </CardHeader>
-                <CourseQuestionnaireDialog
-                  topic={search}
-                  onSubmit={(formattedPrompt) =>
-                    void handleQuestionnaireSubmit(formattedPrompt)
-                  }
-                  open={isDialogOpen}
-                  setOpenDialog={setIsDialogOpen}
-                >
-                  <Button className="w-fit">
-                    {t('courses.createAbout', { topic: debouncedSearch })}
-                  </Button>
-                </CourseQuestionnaireDialog>
-              </Card>
-            )}
+          {data && (
+            <CourseListToolbar
+              count={visibleCourses.length}
+              status={status}
+              onStatusChange={setStatus}
+            />
+          )}
 
-          {filteredCourses && filteredCourses.length > 0 && (
+          {/* The search found nothing at all: offer to create the course. */}
+          {data && foundCourses.length === 0 && (
+            <Card className="flex flex-col items-center justify-center gap-4 w-full">
+              <CardHeader className="w-full flex flex-col gap-2 justify-center items-center">
+                <CardTitle className="text-center">
+                  {t('courses.notFoundTitle')}
+                </CardTitle>
+                <CardDescription className="text-center">
+                  {t('courses.notFoundDescription')}
+                </CardDescription>
+              </CardHeader>
+              <CourseQuestionnaireDialog
+                topic={search}
+                onSubmit={(formattedPrompt) =>
+                  void handleQuestionnaireSubmit(formattedPrompt)
+                }
+                open={isDialogOpen}
+                setOpenDialog={setIsDialogOpen}
+              >
+                <Button className="w-fit">
+                  {t('courses.createAbout', { topic: debouncedSearch })}
+                </Button>
+              </CourseQuestionnaireDialog>
+            </Card>
+          )}
+
+          {/* The search found courses, but the status filter hides every one of them. */}
+          {foundCourses.length > 0 && visibleCourses.length === 0 && (
+            <div className="flex flex-col items-center gap-3 rounded-lg border px-4 py-8 text-center">
+              <p className="text-muted-foreground text-sm">
+                {t('courses.filter.empty')}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setStatus('all')}
+              >
+                {t('courses.filter.showAll')}
+              </Button>
+            </div>
+          )}
+
+          {visibleCourses.length > 0 && (
             // `max-h-72` cuts the sixth row in half, hinting that there is more to scroll.
             // `relative` keeps the absolute `sr-only` texts of the rows inside the scroll area;
             // without it they stretch the page and the window scrolls too.
             <ul className="relative max-h-72 min-h-0 divide-y overflow-y-auto rounded-lg border">
-              {filteredCourses?.map((bundle) => (
+              {visibleCourses.map((bundle) => (
                 <li key={bundle.course.slug}>
                   <CourseListItem bundle={bundle} />
                 </li>

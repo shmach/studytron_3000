@@ -1,6 +1,6 @@
 # Plano: página inicial em lista
 
-> **Status: em andamento (Tarefas 1 e 2 implementadas).** Escrito em 2026-12-26.
+> **Status: concluído.** Escrito em 2026-12-26.
 
 ## Contexto
 
@@ -33,15 +33,15 @@ e conferência visual (tema claro e escuro, janela larga e 800×600, tamanho do 
 
 ## Tarefa 3: contagem e filtro
 
-- [ ] Linha entre a busca e a lista: total de cursos exibidos à esquerda, filtro à direita.
-- [ ] Filtro com o `DropdownMenu` existente: Todos (padrão), Concluídos, Em andamento.
-- [ ] `filterCoursesByStatus` em `src/app/lib/courseSearch.ts`. Concluído = tem tópicos e todos
+- [x] Linha entre a busca e a lista: total de cursos exibidos à esquerda, filtro à direita.
+- [x] Filtro com o `DropdownMenu` existente: Todos (padrão), Concluídos, Em andamento.
+- [x] `filterCoursesByStatus` em `src/app/lib/courseSearch.ts`. Concluído = tem tópicos e todos
       estão `completed`; não usar `percent === 100`, que é arredondado (199/200 vira 100).
       Em andamento = todo o resto, inclusive 0 tópicos feitos.
-- [ ] Filtro e busca se combinam, e a contagem reflete o resultado dos dois.
-- [ ] Se a busca acha cursos mas o filtro esconde todos, mostrar "nenhum curso neste filtro" com
+- [x] Filtro e busca se combinam, e a contagem reflete o resultado dos dois.
+- [x] Se a busca acha cursos mas o filtro esconde todos, mostrar "nenhum curso neste filtro" com
       um botão para ver todos, em vez do card que oferece criar um curso.
-- [ ] Textos novos em `en.json` e `pt-BR.json`, com plural na contagem.
-- [ ] Atualizar a linha da rota `/` no `docs/SPEC.md`.
+- [x] Textos novos em `en.json` e `pt-BR.json`, com plural na contagem.
+- [x] Atualizar a linha da rota `/` no `docs/SPEC.md`.
 
 O filtro não é salvo: volta para Todos ao reabrir a página.

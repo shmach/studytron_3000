@@ -68,6 +68,7 @@ studytron_3000/
     specs/006-configuracoes/     plano da Feature 8, tela de configurações (agente, pasta dos cursos, tema, idioma; falta só o link das redes)
     specs/007-app-desktop/       plano da Feature 9, app desktop com Tauri (instalador único com client e local-server embutidos; instalador do Windows e workflow de release prontos, faltam a primeira release e o teste em máquina limpa)
     specs/008-deteccao-de-agente/ plano da detecção automática do agente na primeira execução (concluído)
+    specs/009-lista-de-cursos/   plano da página inicial em lista, com busca fixa e filtro (concluído)
   run.sh                         sobe servidor + frontend juntos
   pyproject.toml                 workspace uv: packages/* e apps/studytron_3000/local-server
   CLAUDE.md                      instruções para agentes de IA
@@ -443,7 +444,8 @@ src/
     components/  AppLayout, LanguageSelector, ThemeSelector, CourseQuestionnaireDialog,
                  DeleteCourseDialog, ErrorState, StatusBadge, StatusSelect, Markdown,
                  NotGeneratedCard, GenerateButton, GenerationProgress, BodySkeleton,
-                 JobsPanel, PendingStatusDialog,
+                 JobsPanel, PendingStatusDialog, CourseListItem, CourseListToolbar, CourseCard,
+                 ProgressBar,
                  AgentSettings, VaultSettings, ThemeSettings, LanguageSettings, AboutSettings,
                  trail/ (Trail, ModuleSection, TopicCard)
     components/ui/  primitivas shadcn (AlertDialog, Dialog, DropdownMenu, Input, Textarea,
@@ -461,7 +463,7 @@ src/
 
 | Path | Componente | Conteúdo |
 | --- | --- | --- |
-| `/` | `CoursesPage` | busca (debounce, sem acentos), painel de jobs em andamento, lista de cursos, estado vazio com criação via questionário |
+| `/` | `CoursesPage` | busca (debounce, sem acentos) em posição fixa, painel de jobs em andamento, total de cursos exibidos, filtro por situação (todos, concluídos, em andamento = todo curso não concluído) e lista com rolagem própria; cada linha abre o curso e tem um botão que mostra o card de detalhes num dialog. Busca sem resultado oferece criar o curso via questionário |
 | `/courses/:slug` | `CoursePage` | metadados, progresso, visão geral, trilha do currículo (módulos → tópicos coloridos por status, com indicadores de aula e exercícios), exclusão |
 | `/courses/:slug/topics/:topicId` | `LessonPage` | aula em Markdown, detalhes do tópico, seletor de status, anterior/próximo, botão para gerar a aula e, quando só ela existe, os exercícios (carregada com `lazy`) |
 | `/courses/:slug/topics/:topicId/exercises` | `ExercisesPage` | exercícios em Markdown (somente leitura), botão para gerá-los (inativo sem aula) (carregada com `lazy`) |

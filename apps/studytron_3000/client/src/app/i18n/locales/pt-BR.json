@@ -85,6 +85,16 @@
     "open": "Abrir curso",
     "details": "Detalhes do curso",
     "detailsNamed": "Detalhes do curso: {{course}}",
+    "count_one": "{{count}} curso",
+    "count_other": "{{count}} cursos",
+    "filter": {
+      "label": "Filtrar cursos: {{filter}}",
+      "all": "Todos",
+      "completed": "Concluídos",
+      "in_progress": "Em andamento",
+      "empty": "Nenhum curso neste filtro.",
+      "showAll": "Ver todos os cursos"
+    },
     "topicsCompleted": "{{completed}}/{{total}} tópicos",
     "stats": {
       "modules": "Módulos",
