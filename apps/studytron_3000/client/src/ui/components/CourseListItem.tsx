@@ -1,4 +1,4 @@
-import { Info, Play } from 'lucide-react';
+import { CheckCircle, Info, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -18,7 +18,7 @@ import {
 export function CourseListItem({ bundle }: { bundle: CourseBundle }) {
   const { t } = useTranslation();
   const { course } = bundle;
-  const { completedTopics, totalTopics } = computeProgress(course);
+  const { completedTopics, totalTopics, isCompleted } = computeProgress(course);
 
   return (
     <div className="hover:bg-muted/50 flex items-center gap-3 px-3 py-2 transition-colors">
@@ -28,8 +28,12 @@ export function CourseListItem({ bundle }: { bundle: CourseBundle }) {
         title={t('courses.open')}
         className="group focus-visible:ring-ring/50 flex min-w-0 grow items-center gap-3 rounded-md outline-none focus-visible:ring-[3px]"
       >
-        <span className="group-hover:bg-accent flex size-9 shrink-0 items-center justify-center rounded-md text-blue-500 transition-colors">
-          <Play className="size-4" />
+        <span className="group-hover:bg-accent flex size-9 shrink-0 items-center justify-center rounded-md transition-colors">
+          {isCompleted ? (
+            <CheckCircle className="size-4 text-emerald-500" />
+          ) : (
+            <Play className="size-4 text-blue-500" />
+          )}
         </span>
         <span className="truncate font-medium">{course.course}</span>
       </Link>

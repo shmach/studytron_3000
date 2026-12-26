@@ -39,10 +39,8 @@ export function filterCoursesByStatus(
 ): CourseBundle[] {
   if (status === 'all') return bundles;
 
-  return bundles.filter(({ course }) => {
-    // Compare the counts, not `percent`: it is rounded, so 199 of 200 topics is also 100.
-    const { completedTopics, totalTopics } = computeProgress(course);
-    const isCompleted = totalTopics > 0 && completedTopics === totalTopics;
-    return isCompleted === (status === 'completed');
-  });
+  return bundles.filter(
+    ({ course }) =>
+      computeProgress(course).isCompleted === (status === 'completed'),
+  );
 }

@@ -7,6 +7,8 @@ export interface CourseProgress {
   byStatus: Record<TopicStatus, number>;
   /** 0-100, rounded. */
   percent: number;
+  /** Every topic is done. Do not use `percent === 100`: it is rounded (199 of 200 is 100). */
+  isCompleted: boolean;
 }
 
 const EMPTY_STATUS_COUNT: Record<TopicStatus, number> = {
@@ -32,5 +34,7 @@ export function computeProgress(course: Course): CourseProgress {
   const percent =
     totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
 
-  return { totalTopics, completedTopics, byStatus, percent };
+  const isCompleted = totalTopics > 0 && completedTopics === totalTopics;
+
+  return { totalTopics, completedTopics, byStatus, percent, isCompleted };
 }
